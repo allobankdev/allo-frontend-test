@@ -44,7 +44,7 @@
 
 <script lang="ts" setup>
   import { computed } from 'vue'
-  import { useRoute } from 'vue-router/auto'
+  import { useRoute } from 'vue-router'
   import { FALLBACK_TEXT } from '@/constants/fallback'
   import { findRocketById } from '@/data/rockets'
   import { formatCurrency, formatDate } from '@/utils/format'

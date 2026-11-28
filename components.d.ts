@@ -8,7 +8,6 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     AppHeader: typeof import('./src/components/AppHeader.vue')['default']
-    HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     RocketCard: typeof import('./src/components/RocketCard.vue')['default']
     RocketImage: typeof import('./src/components/RocketImage.vue')['default']
     RocketInfoItem: typeof import('./src/components/RocketInfoItem.vue')['default']
