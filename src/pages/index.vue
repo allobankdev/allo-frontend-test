@@ -14,11 +14,26 @@
       </div>
       <div
         v-if="listStatus === 'success'"
-        class="rocket-list__search"
+        class="d-flex flex-column flex-sm-row align-sm-center ga-3"
       >
-        <RocketSearchField v-model="searchQuery" />
+        <div class="rocket-list__search">
+          <RocketSearchField v-model="searchQuery" />
+        </div>
+        <v-btn
+          color="primary"
+          prepend-icon="mdi-plus"
+          size="large"
+          variant="flat"
+          @click="isCreateDialogOpen = true"
+        >
+          Add rocket
+        </v-btn>
       </div>
     </header>
+    <RocketFormDialog
+      v-model="isCreateDialogOpen"
+      @submit="handleCreateRocket"
+    />
     <ErrorState
       v-if="listStatus === 'error'"
       :message="listError"
@@ -56,18 +71,21 @@
 
 <script lang="ts" setup>
   import { storeToRefs } from 'pinia'
-  import { computed, onMounted } from 'vue'
+  import { computed, onMounted, ref } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import { useAbortController } from '@/composables/useAbortController'
   import { useRocketStore } from '@/stores/rockets'
   import { getQueryString } from '@/utils/query'
   import { filterRocketsByName } from '@/utils/rocketFilter'
+  import type { RocketDraft } from '@/types/rocket'
 
   const route = useRoute('/')
   const router = useRouter()
   const rocketStore = useRocketStore()
   const { rockets, listStatus, listError } = storeToRefs(rocketStore)
   const { nextSignal } = useAbortController()
+
+  const isCreateDialogOpen = ref(false)
 
   const searchQuery = computed({
     get: () => getQueryString(route.query.search),
@@ -90,6 +108,11 @@
 
   function clearSearch () {
     searchQuery.value = ''
+  }
+
+  function handleCreateRocket (draft: RocketDraft) {
+    rocketStore.addRocket(draft)
+    clearSearch()
   }
 
   function loadRockets () {

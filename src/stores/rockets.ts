@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { toRocket } from '@/mappers/rocket'
 import { ApiError, getErrorMessage, isAbortError } from '@/services/http'
 import { getLauncherById, getLaunchers } from '@/services/launcherApi'
-import type { DetailStatus, RequestStatus, Rocket } from '@/types/rocket'
+import type { DetailStatus, RequestStatus, Rocket, RocketDraft } from '@/types/rocket'
 
 const API_ROCKET_ID_PATTERN = /^\d+$/
 
@@ -30,6 +30,13 @@ export const useRocketStore = defineStore('rockets', () => {
     }
 
     apiRockets.value.splice(index, 1, rocket)
+  }
+
+  function addRocket (draft: RocketDraft): void {
+    localRockets.value.unshift({
+      id: crypto.randomUUID(),
+      ...draft,
+    })
   }
 
   async function fetchRockets (signal?: AbortSignal): Promise<void> {
@@ -91,6 +98,7 @@ export const useRocketStore = defineStore('rockets', () => {
     detailStatus,
     detailError,
     getById,
+    addRocket,
     fetchRockets,
     fetchRocketById,
   }

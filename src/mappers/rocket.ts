@@ -1,5 +1,5 @@
 import type { LauncherConfig } from '@/types/launcher'
-import type { Rocket } from '@/types/rocket'
+import type { Rocket, RocketDraft, RocketFormValues } from '@/types/rocket'
 
 function parseCost (value: string | null): number | null {
   if (!value) {
@@ -11,6 +11,12 @@ function parseCost (value: string | null): number | null {
   return Number.isFinite(cost) ? cost : null
 }
 
+function toOptionalText (value: string): string | null {
+  const text = value.trim()
+
+  return text || null
+}
+
 export function toRocket (launcher: LauncherConfig): Rocket {
   return {
     id: String(launcher.id),
@@ -20,5 +26,16 @@ export function toRocket (launcher: LauncherConfig): Rocket {
     costPerLaunch: parseCost(launcher.launch_cost),
     country: launcher.manufacturer?.country_code || null,
     firstFlight: launcher.maiden_flight || null,
+  }
+}
+
+export function toRocketDraft (values: RocketFormValues): RocketDraft {
+  return {
+    name: values.name.trim(),
+    description: toOptionalText(values.description),
+    imageUrl: toOptionalText(values.imageUrl),
+    costPerLaunch: parseCost(values.costPerLaunch.trim()),
+    country: toOptionalText(values.country),
+    firstFlight: toOptionalText(values.firstFlight),
   }
 }

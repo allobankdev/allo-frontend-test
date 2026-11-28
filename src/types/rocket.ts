@@ -12,6 +12,17 @@ export interface Rocket {
   firstFlight: string | null
 }
 
+export type RocketDraft = Omit<Rocket, 'id'>
+
+export interface RocketFormValues {
+  name: string
+  description: string
+  imageUrl: string
+  costPerLaunch: string
+  country: string
+  firstFlight: string
+}
+
 export interface RocketInfo {
   label: string
   icon: string
