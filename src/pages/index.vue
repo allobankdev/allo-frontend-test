@@ -1,15 +1,23 @@
 <template>
   <section>
-    <header class="mb-6">
-      <h1 class="text-h4 font-weight-bold">
-        Rockets
-      </h1>
-      <p
+    <header class="d-flex flex-column flex-sm-row align-sm-end justify-space-between ga-4 mb-6">
+      <div>
+        <h1 class="text-h4 font-weight-bold">
+          Rockets
+        </h1>
+        <p
+          v-if="listStatus === 'success'"
+          class="text-medium-emphasis"
+        >
+          {{ summaryText }}
+        </p>
+      </div>
+      <div
         v-if="listStatus === 'success'"
-        class="text-medium-emphasis"
+        class="rocket-list__search"
       >
-        {{ rockets.length }} rockets
-      </p>
+        <RocketSearchField v-model="searchQuery" />
+      </div>
     </header>
     <ErrorState
       v-if="listStatus === 'error'"
@@ -17,9 +25,24 @@
       @retry="loadRockets"
     />
     <RocketListSkeleton v-else-if="listStatus !== 'success'" />
+    <v-empty-state
+      v-else-if="filteredRockets.length === 0"
+      headline="No rockets match your search"
+      icon="mdi-magnify-remove-outline"
+      :text="`No results for &quot;${searchQuery}&quot;.`"
+    >
+      <template #actions>
+        <v-btn
+          variant="tonal"
+          @click="clearSearch"
+        >
+          Clear search
+        </v-btn>
+      </template>
+    </v-empty-state>
     <v-row v-else>
       <v-col
-        v-for="rocket in rockets"
+        v-for="rocket in filteredRockets"
         :key="rocket.id"
         cols="12"
         lg="4"
@@ -33,13 +56,41 @@
 
 <script lang="ts" setup>
   import { storeToRefs } from 'pinia'
-  import { onMounted } from 'vue'
+  import { computed, onMounted } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
   import { useAbortController } from '@/composables/useAbortController'
   import { useRocketStore } from '@/stores/rockets'
+  import { getQueryString } from '@/utils/query'
+  import { filterRocketsByName } from '@/utils/rocketFilter'
 
+  const route = useRoute('/')
+  const router = useRouter()
   const rocketStore = useRocketStore()
   const { rockets, listStatus, listError } = storeToRefs(rocketStore)
   const { nextSignal } = useAbortController()
+
+  const searchQuery = computed({
+    get: () => getQueryString(route.query.search),
+    set: (value: string) => {
+      router.replace({ query: { ...route.query, search: value || undefined } })
+    },
+  })
+
+  const filteredRockets = computed(() => filterRocketsByName(rockets.value, searchQuery.value))
+
+  const summaryText = computed(() => {
+    const total = rockets.value.length
+
+    if (!searchQuery.value.trim()) {
+      return `${total} rockets`
+    }
+
+    return `Showing ${filteredRockets.value.length} of ${total} rockets`
+  })
+
+  function clearSearch () {
+    searchQuery.value = ''
+  }
 
   function loadRockets () {
     rocketStore.fetchRockets(nextSignal())
@@ -51,3 +102,11 @@
     }
   })
 </script>
+
+<style scoped>
+@media (min-width: 600px) {
+  .rocket-list__search {
+    width: 360px;
+  }
+}
+</style>

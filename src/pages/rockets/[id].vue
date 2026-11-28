@@ -3,8 +3,8 @@
     <v-btn
       class="mb-6"
       prepend-icon="mdi-arrow-left"
-      to="/"
       variant="text"
+      @click="goBack"
     >
       Back to rockets
     </v-btn>
@@ -51,7 +51,7 @@
 <script lang="ts" setup>
   import { storeToRefs } from 'pinia'
   import { computed, onMounted, watch } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
   import { useAbortController } from '@/composables/useAbortController'
   import { FALLBACK_TEXT } from '@/constants/fallback'
   import { useRocketStore } from '@/stores/rockets'
@@ -59,6 +59,7 @@
   import type { RocketInfo } from '@/types/rocket'
 
   const route = useRoute('/rockets/[id]')
+  const router = useRouter()
   const rocketStore = useRocketStore()
   const { detailStatus, detailError } = storeToRefs(rocketStore)
   const { nextSignal } = useAbortController()
@@ -92,6 +93,15 @@
       },
     ]
   })
+
+  function goBack () {
+    if (window.history.state?.back) {
+      router.back()
+      return
+    }
+
+    router.push('/')
+  }
 
   function loadRocket () {
     rocketStore.fetchRocketById(rocketId.value, nextSignal())

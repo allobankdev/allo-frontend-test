@@ -14,6 +14,7 @@ declare module 'vue' {
     RocketImage: typeof import('./src/components/RocketImage.vue')['default']
     RocketInfoItem: typeof import('./src/components/RocketInfoItem.vue')['default']
     RocketListSkeleton: typeof import('./src/components/RocketListSkeleton.vue')['default']
+    RocketSearchField: typeof import('./src/components/RocketSearchField.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }
