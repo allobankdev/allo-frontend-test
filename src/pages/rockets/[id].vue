@@ -33,18 +33,26 @@
         </v-list>
       </v-card-text>
     </v-card>
+    <ErrorState
+      v-else-if="detailStatus === 'error'"
+      :message="detailError"
+      @retry="loadRocket"
+    />
     <v-empty-state
-      v-else
+      v-else-if="detailStatus === 'not-found'"
       headline="Rocket not found"
       icon="mdi-rocket-outline"
       text="The rocket you are looking for does not exist."
     />
+    <RocketDetailSkeleton v-else />
   </section>
 </template>
 
 <script lang="ts" setup>
-  import { computed } from 'vue'
+  import { storeToRefs } from 'pinia'
+  import { computed, onMounted, watch } from 'vue'
   import { useRoute } from 'vue-router'
+  import { useAbortController } from '@/composables/useAbortController'
   import { FALLBACK_TEXT } from '@/constants/fallback'
   import { useRocketStore } from '@/stores/rockets'
   import { formatCurrency, formatDate } from '@/utils/format'
@@ -52,8 +60,12 @@
 
   const route = useRoute('/rockets/[id]')
   const rocketStore = useRocketStore()
+  const { detailStatus, detailError } = storeToRefs(rocketStore)
+  const { nextSignal } = useAbortController()
 
-  const rocket = computed(() => rocketStore.getById(route.params.id))
+  const rocketId = computed(() => route.params.id)
+
+  const rocket = computed(() => rocketStore.getById(rocketId.value))
 
   const infoItems = computed<RocketInfo[]>(() => {
     if (!rocket.value) {
@@ -80,4 +92,12 @@
       },
     ]
   })
+
+  function loadRocket () {
+    rocketStore.fetchRocketById(rocketId.value, nextSignal())
+  }
+
+  onMounted(loadRocket)
+
+  watch(rocketId, loadRocket)
 </script>

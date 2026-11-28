@@ -1,5 +1,7 @@
 export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'
 
+export type DetailStatus = RequestStatus | 'not-found'
+
 export interface Rocket {
   id: string
   name: string

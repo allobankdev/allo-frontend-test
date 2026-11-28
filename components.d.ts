@@ -10,6 +10,7 @@ declare module 'vue' {
     AppHeader: typeof import('./src/components/AppHeader.vue')['default']
     ErrorState: typeof import('./src/components/ErrorState.vue')['default']
     RocketCard: typeof import('./src/components/RocketCard.vue')['default']
+    RocketDetailSkeleton: typeof import('./src/components/RocketDetailSkeleton.vue')['default']
     RocketImage: typeof import('./src/components/RocketImage.vue')['default']
     RocketInfoItem: typeof import('./src/components/RocketInfoItem.vue')['default']
     RocketListSkeleton: typeof import('./src/components/RocketListSkeleton.vue')['default']
