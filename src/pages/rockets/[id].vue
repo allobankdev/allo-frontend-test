@@ -46,13 +46,14 @@
   import { computed } from 'vue'
   import { useRoute } from 'vue-router'
   import { FALLBACK_TEXT } from '@/constants/fallback'
-  import { findRocketById } from '@/data/rockets'
+  import { useRocketStore } from '@/stores/rockets'
   import { formatCurrency, formatDate } from '@/utils/format'
   import type { RocketInfo } from '@/types/rocket'
 
   const route = useRoute('/rockets/[id]')
+  const rocketStore = useRocketStore()
 
-  const rocket = computed(() => findRocketById(Number(route.params.id)))
+  const rocket = computed(() => rocketStore.getById(route.params.id))
 
   const infoItems = computed<RocketInfo[]>(() => {
     if (!rocket.value) {

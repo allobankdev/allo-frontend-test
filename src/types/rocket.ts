@@ -1,5 +1,7 @@
+export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'
+
 export interface Rocket {
-  id: number
+  id: string
   name: string
   description: string | null
   imageUrl: string | null

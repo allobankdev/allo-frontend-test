@@ -4,11 +4,20 @@
       <h1 class="text-h4 font-weight-bold">
         Rockets
       </h1>
-      <p class="text-medium-emphasis">
+      <p
+        v-if="listStatus === 'success'"
+        class="text-medium-emphasis"
+      >
         {{ rockets.length }} rockets
       </p>
     </header>
-    <v-row>
+    <ErrorState
+      v-if="listStatus === 'error'"
+      :message="listError"
+      @retry="loadRockets"
+    />
+    <RocketListSkeleton v-else-if="listStatus !== 'success'" />
+    <v-row v-else>
       <v-col
         v-for="rocket in rockets"
         :key="rocket.id"
@@ -23,5 +32,22 @@
 </template>
 
 <script lang="ts" setup>
-  import { rockets } from '@/data/rockets'
+  import { storeToRefs } from 'pinia'
+  import { onMounted } from 'vue'
+  import { useAbortController } from '@/composables/useAbortController'
+  import { useRocketStore } from '@/stores/rockets'
+
+  const rocketStore = useRocketStore()
+  const { rockets, listStatus, listError } = storeToRefs(rocketStore)
+  const { nextSignal } = useAbortController()
+
+  function loadRockets () {
+    rocketStore.fetchRockets(nextSignal())
+  }
+
+  onMounted(() => {
+    if (listStatus.value !== 'success') {
+      loadRockets()
+    }
+  })
 </script>

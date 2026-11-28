@@ -16,6 +16,10 @@ export function isAbortError (error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError'
 }
 
+export function getErrorMessage (error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Something unexpected happened. Please try again.'
+}
+
 function buildUrl (path: string, params: QueryParams = {}): string {
   const baseUrl = API_BASE_URL.endsWith('/') ? API_BASE_URL : `${API_BASE_URL}/`
   const url = new URL(path, baseUrl)

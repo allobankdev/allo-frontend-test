@@ -13,7 +13,7 @@ function parseCost (value: string | null): number | null {
 
 export function toRocket (launcher: LauncherConfig): Rocket {
   return {
-    id: launcher.id,
+    id: String(launcher.id),
     name: launcher.full_name || launcher.name,
     description: launcher.description || null,
     imageUrl: launcher.image_url || null,
