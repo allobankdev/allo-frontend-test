@@ -12,7 +12,7 @@
       tabindex="-1"
       class="app-main"
     >
-      <!-- Fade between routes. -->
+      <!-- View Transitions API runs route changes (src/router/view-transitions.ts); this is the fallback fade. -->
       <router-view v-slot="{ Component }">
         <Transition
           name="route-fade"
@@ -38,12 +38,13 @@
   import AppHeader from '@/components/app/AppHeader.vue'
   import { useThemePreference } from '@/composables/useThemePreference'
   import { useReducedMotion } from '@/lib/motion'
+  import { supportsViewTransitions } from '@/router/view-transitions'
 
   // Apply the persisted light / dark / system preference before first paint of content.
   useThemePreference()
 
   const reducedMotion = useReducedMotion()
-  const fallbackFade = computed(() => !reducedMotion.value)
+  const fallbackFade = computed(() => !supportsViewTransitions() && !reducedMotion.value)
 
   // Dev only, lazy loaded: dropped from the production bundle.
   const VueQueryDevtools = import.meta.env.DEV

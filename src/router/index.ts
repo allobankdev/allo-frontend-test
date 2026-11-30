@@ -6,6 +6,7 @@
  */
 import { createRouter, createWebHistory } from 'vue-router'
 import { handleHotUpdate, routes } from 'vue-router/auto-routes'
+import { installRouteViewTransitions } from './view-transitions'
 
 export const APP_NAME = 'Allo Rockets'
 
@@ -27,6 +28,8 @@ const router = createRouter({
     return { top: 0, behavior: 'instant' }
   },
 })
+
+installRouteViewTransitions(router)
 
 if (import.meta.hot) {
   handleHotUpdate(router)
