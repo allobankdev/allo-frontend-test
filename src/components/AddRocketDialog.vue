@@ -5,8 +5,10 @@ import { useRules } from "vuetify/labs/rules";
 
 const rules = {
   ...useRules(),
-  url: (err = "Enter a valid URL.") => (v: string) =>
-    !v || URL.canParse(v) || err,
+  url:
+    (err = "Enter a valid URL.") =>
+    (v: string) =>
+      !v || URL.canParse(v) || err,
 };
 
 const open = defineModel<boolean>({ required: true });

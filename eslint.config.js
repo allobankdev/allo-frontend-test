@@ -6,6 +6,7 @@
 
 import pluginVue from 'eslint-plugin-vue'
 import vueTsEslintConfig from '@vue/eslint-config-typescript'
+import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
 
 export default [
   {
@@ -32,5 +33,8 @@ export default [
       ],
       'vue/multi-word-component-names': 'off',
     }
-  }
+  },
+
+  // Formatting is Prettier's job; turn off the ESLint rules that conflict with it.
+  skipFormatting,
 ]

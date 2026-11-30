@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  defineProps<{ loading: boolean, error: string, errorTitle: string }>()
+defineProps<{ loading: boolean; error: string; errorTitle: string }>();
 
-  const emit = defineEmits<{ retry: [] }>()
+const emit = defineEmits<{ retry: [] }>();
 </script>
 
 <template>
@@ -12,20 +12,10 @@
     class="mb-4"
   />
 
-  <v-alert
-    v-else-if="error"
-    type="error"
-    :title="errorTitle"
-    class="mb-4"
-  >
+  <v-alert v-else-if="error" type="error" :title="errorTitle" class="mb-4">
     {{ error }}
     <template #append>
-      <v-btn
-        variant="text"
-        @click="emit('retry')"
-      >
-        Retry
-      </v-btn>
+      <v-btn variant="text" @click="emit('retry')"> Retry </v-btn>
     </template>
   </v-alert>
 
