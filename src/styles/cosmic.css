@@ -1,0 +1,63 @@
+/*
+ * "Cosmic Explorer" surface treatment shared across screens. Colors come from
+ * the Vuetify themes; only effects live here.
+ */
+
+/* A static starfield: three tiled dot layers, no images, nothing animates. */
+.v-theme--dark.v-application {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgb(248 250 252 / 38%), transparent 100%),
+    radial-gradient(1px 1px at 150px 120px, rgb(248 250 252 / 22%), transparent 100%),
+    radial-gradient(1.5px 1.5px at 90px 210px, rgb(56 189 248 / 30%), transparent 100%);
+  background-size: 230px 190px, 310px 270px, 410px 350px;
+}
+
+@layer app-utilities {
+  /*
+   * Switches: Vuetify's off state is a surface tint on a surface, which all but
+   * disappears on the dark hull. Both states get a solid track and thumb.
+   */
+  .v-switch .v-switch__track {
+    background-color: rgb(var(--v-border-color));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--v-theme-on-surface-variant)) 70%, transparent);
+    opacity: 1;
+  }
+
+  .v-switch .v-switch__thumb {
+    background-color: rgb(var(--v-theme-on-surface-variant));
+    color: rgb(var(--v-theme-surface));
+  }
+
+  .v-switch .v-selection-control--dirty .v-switch__track {
+    background-color: rgb(var(--v-theme-secondary));
+    box-shadow: none;
+  }
+
+  .v-switch .v-selection-control--dirty .v-switch__thumb {
+    background-color: rgb(var(--v-theme-on-secondary));
+  }
+
+  /* Filled navy buttons: a faint cyan edge lifts them off the dark hull. */
+  .v-btn.v-btn--variant-flat.bg-primary,
+  .v-btn.v-btn--variant-elevated.bg-primary {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--v-theme-secondary)) 38%, transparent);
+  }
+
+  .v-btn.v-btn--variant-flat.bg-primary:hover {
+    background-color: rgb(var(--v-theme-primary-hover)) !important;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, rgb(var(--v-theme-secondary)) 60%, transparent),
+      0 8px 24px -10px rgb(var(--v-theme-primary-hover));
+  }
+
+  /* The solid hover color replaces Vuetify's tint, which would wash it out. */
+  .v-btn.v-btn--variant-flat.bg-primary:hover > .v-btn__overlay {
+    opacity: 0;
+  }
+
+  .v-btn.v-btn--variant-outlined:hover,
+  .v-btn.v-btn--variant-text:hover {
+    border-color: rgb(var(--v-theme-primary-hover));
+    background-color: color-mix(in srgb, rgb(var(--v-theme-primary-hover)) 16%, transparent);
+  }
+}

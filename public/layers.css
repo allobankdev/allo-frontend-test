@@ -1,0 +1,13 @@
+/*
+ * Cascade layer order. Loaded before any bundled CSS (linked from index.html)
+ * so the order is fixed no matter which stylesheet the bundler emits first.
+ *
+ * vuetify-core      Vuetify reset + base element styles
+ * app-base          our reset, element typography, focus ring (beats Vuetify base,
+ *                   loses to every component and utility class)
+ * vuetify-*         Vuetify components, overrides, utilities
+ * app-utilities     our tiny helpers (.tabular-nums, .font-mono...) above Vuetify utilities
+ * vuetify-final     Vuetify transitions + trumps
+ * Unlayered CSS (scoped component styles) wins over all layers.
+ */
+@layer vuetify-core, app-base, vuetify-components, vuetify-overrides, vuetify-utilities, app-utilities, vuetify-final;

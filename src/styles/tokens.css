@@ -1,0 +1,61 @@
+/*
+ * Design tokens. Plain custom properties (unlayered, they only define values).
+ * Theme colors live in src/plugins/vuetify.ts and are exposed by Vuetify as
+ * --v-theme-<name> (space separated RGB). Use color-mix for tints, e.g.
+ *   color-mix(in srgb, rgb(var(--v-theme-primary)) 12%, transparent)
+ */
+:root {
+  /* Typography */
+  --app-font-display: 'Sora Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --app-font-body: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --app-font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Vuetify 4 reads these for body and heading typography classes */
+  --v-font-body: var(--app-font-body);
+  --v-font-heading: var(--app-font-display);
+
+  /* Radii */
+  --app-radius-xs: 4px;
+  --app-radius-sm: 8px;
+  --app-radius-md: 12px;
+  --app-radius-lg: 16px;
+  --app-radius-xl: 24px;
+  --app-radius-pill: 999px;
+
+  /* Spacing scale (4px base) */
+  --app-space-1: 4px;
+  --app-space-2: 8px;
+  --app-space-3: 12px;
+  --app-space-4: 16px;
+  --app-space-5: 24px;
+  --app-space-6: 32px;
+  --app-space-7: 48px;
+  --app-space-8: 64px;
+  --app-space-9: 96px;
+
+  /* Layout */
+  --app-content-max: 1280px;
+  --app-gutter: clamp(16px, 4vw, 40px);
+  --app-header-height: 64px;
+
+  /* Lines */
+  --app-hairline: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+
+  /* Motion (keep in sync with src/lib/motion.ts) */
+  --app-duration-instant: 120ms;
+  --app-duration-fast: 160ms;
+  --app-duration-base: 220ms;
+  --app-duration-slow: 320ms;
+  --app-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --app-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --app-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --app-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Depth */
+  --app-shadow-float: 0 16px 40px -20px rgb(2 6 16 / 70%);
+
+  /* Focus ring */
+  --app-focus-ring-width: 2px;
+  --app-focus-ring-offset: 2px;
+  --app-focus-ring-color: rgb(var(--v-theme-secondary));
+}
