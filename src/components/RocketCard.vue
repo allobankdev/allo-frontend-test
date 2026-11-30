@@ -12,8 +12,10 @@
     <v-card-title class="text-wrap">
       {{ rocket.name }}
     </v-card-title>
-    <v-card-text class="rocket-card__description">
-      {{ rocket.description ?? FALLBACK_TEXT.description }}
+    <v-card-text>
+      <p class="rocket-card__description">
+        {{ rocket.description ?? FALLBACK_TEXT.description }}
+      </p>
     </v-card-text>
   </v-card>
 </template>

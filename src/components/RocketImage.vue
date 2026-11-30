@@ -16,7 +16,7 @@
   <v-sheet
     v-else
     class="d-flex flex-column align-center justify-center text-medium-emphasis"
-    color="surface-variant"
+    color="surface-light"
     :height="height"
   >
     <v-icon
