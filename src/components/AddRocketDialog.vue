@@ -5,6 +5,10 @@ import { useRules } from "vuetify/labs/rules";
 
 const rules = {
   ...useRules(),
+  notBlank:
+    (err = "This field is required.") =>
+    (v: string) =>
+      !!v.trim() || err,
   url:
     (err = "Enter a valid URL.") =>
     (v: string) =>
@@ -53,7 +57,7 @@ const save = () => {
           <v-text-field
             v-model="form.full_name"
             label="Rocket name *"
-            :rules="[rules.required()]"
+            :rules="[rules.notBlank()]"
             autofocus
           />
           <v-textarea v-model="form.description" label="Description" rows="3" />
