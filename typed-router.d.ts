@@ -45,6 +45,13 @@ declare module 'vue-router/auto-routes' {
       { path: ParamValue<false> },
       | never
     >,
+    '/rockets/[id]': RouteRecordInfo<
+      '/rockets/[id]',
+      '/rockets/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
   }
 
   /**
@@ -73,6 +80,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | 'path'
+    }
+    'src/pages/rockets/[id].vue': {
+      routes:
+        | '/rockets/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
     }
   }
 
