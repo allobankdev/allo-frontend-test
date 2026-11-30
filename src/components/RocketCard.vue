@@ -6,6 +6,7 @@
   >
     <RocketImage
       :alt="rocket.name"
+      class="flex-grow-0 flex-shrink-0"
       :height="200"
       :src="rocket.imageUrl"
     />
