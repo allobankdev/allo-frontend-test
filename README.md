@@ -77,3 +77,38 @@ You don’t need to worry about the detailed design, we’re not interested in y
 4.  Please complete the form to submit your technical test: [Click Here](https://forms.gle/YAbAQxPuJAdDYmRW7)
 
 Good luck with your assignment! Don't hesitate to contact us if you have any questions about the assignment process.
+
+---
+
+## Solution
+
+### Getting started
+
+    npm install
+    npm run dev      # http://localhost:3000
+    npm run build    # type-check + production build
+    npm run lint
+
+### Tech stack
+Vue 3 (Composition API, `<script setup>`) · TypeScript · Vuetify 3 · Pinia · Vue Router with file-based routes (`unplugin-vue-router`).
+
+### Project structure
+
+| Path | Responsibility |
+| ---- | -------------- |
+| `src/services/rocketApi.ts` | Launch Library 2 client + mapper from API DTO to the `Rocket` domain model |
+| `src/types/rocket.ts` | Domain types (missing values are typed as `null`) |
+| `src/stores/rockets.ts` | Pinia store: API rockets, user-added rockets, list status, filters |
+| `src/composables/useRocketDetail.ts` | Detail page loading state, reacts to `:id` changes, aborts on unmount |
+| `src/pages/index.vue` | Rocket list screen (`/`) |
+| `src/pages/rockets/[id].vue` | Rocket detail screen (`/rockets/:id`) |
+| `src/pages/[...path].vue` | 404 page |
+| `src/components/` | `RocketCard`, `RocketFilters`, `RocketFormDialog`, `RocketImage`, … |
+| `src/components/states/` | Reusable `LoadingState`, `ErrorState` (with retry), `EmptyState` |
+| `src/utils/format.ts` | Currency / date / fallback formatting |
+
+### Notes
+- **Missing data:** image falls back to a placeholder (also when the URL fails to load); cost, country and first flight show `N/A`.
+- **Filtering** is done client-side (search by name/description, family, active status). Filters live in the store, so they are kept when going to a detail page and back.
+- **Add rocket:** the API is read-only, so new rockets are kept in the store and persisted to `localStorage`. They open in the detail screen like any other rocket.
+- **Fewer API calls:** the list is fetched once and reused; the detail screen only calls the single-rocket endpoint when the rocket is not in the store yet (e.g. opening a detail URL directly).
