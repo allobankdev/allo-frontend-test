@@ -57,7 +57,7 @@
     </v-empty-state>
     <v-row v-else>
       <v-col
-        v-for="rocket in filteredRockets"
+        v-for="rocket in paginatedRockets"
         :key="rocket.id"
         cols="12"
         lg="4"
@@ -66,6 +66,13 @@
         <RocketCard :rocket="rocket" />
       </v-col>
     </v-row>
+    <v-pagination
+      v-if="listStatus === 'success' && pageCount > 1"
+      v-model="currentPage"
+      class="mt-6"
+      density="comfortable"
+      :length="pageCount"
+    />
   </section>
 </template>
 
@@ -74,7 +81,9 @@
   import { computed, onMounted, ref } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import { useAbortController } from '@/composables/useAbortController'
+  import { ROCKETS_PER_PAGE } from '@/constants/pagination'
   import { useRocketStore } from '@/stores/rockets'
+  import { getPageCount, paginate, parsePage } from '@/utils/pagination'
   import { getQueryString } from '@/utils/query'
   import { filterRocketsByName } from '@/utils/rocketFilter'
   import type { RocketDraft } from '@/types/rocket'
@@ -90,11 +99,23 @@
   const searchQuery = computed({
     get: () => getQueryString(route.query.search),
     set: (value: string) => {
-      router.replace({ query: { ...route.query, search: value || undefined } })
+      router.replace({ query: { ...route.query, search: value || undefined, page: undefined } })
     },
   })
 
   const filteredRockets = computed(() => filterRocketsByName(rockets.value, searchQuery.value))
+
+  const pageCount = computed(() => getPageCount(filteredRockets.value.length, ROCKETS_PER_PAGE))
+
+  const currentPage = computed({
+    get: () => parsePage(getQueryString(route.query.page), pageCount.value),
+    set: async (page: number) => {
+      await router.push({ query: { ...route.query, page: page > 1 ? page : undefined } })
+      window.scrollTo({ top: 0 })
+    },
+  })
+
+  const paginatedRockets = computed(() => paginate(filteredRockets.value, currentPage.value, ROCKETS_PER_PAGE))
 
   const summaryText = computed(() => {
     const total = rockets.value.length
