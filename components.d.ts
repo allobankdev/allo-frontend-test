@@ -16,6 +16,7 @@ declare module 'vue' {
     AppIcon: typeof import('./src/components/app/AppIcon.vue')['default']
     AppLogo: typeof import('./src/components/app/AppLogo.vue')['default']
     AsyncBoundary: typeof import('./src/components/states/AsyncBoundary.vue')['default']
+    CountUpValue: typeof import('./src/components/rocket-detail/CountUpValue.vue')['default']
     EmptyIllustration: typeof import('./src/components/illustrations/EmptyIllustration.vue')['default']
     EmptyState: typeof import('./src/components/states/EmptyState.vue')['default']
     ErrorIllustration: typeof import('./src/components/illustrations/ErrorIllustration.vue')['default']
