@@ -20,6 +20,8 @@ declare module 'vue' {
     EmptyState: typeof import('./src/components/states/EmptyState.vue')['default']
     ErrorIllustration: typeof import('./src/components/illustrations/ErrorIllustration.vue')['default']
     ErrorState: typeof import('./src/components/states/ErrorState.vue')['default']
+    RocketIllustration: typeof import('./src/components/illustrations/RocketIllustration.vue')['default']
+    RocketImage: typeof import('./src/components/rockets/RocketImage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     ThemeMenu: typeof import('./src/components/app/ThemeMenu.vue')['default']
