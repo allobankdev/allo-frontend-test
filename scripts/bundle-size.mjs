@@ -46,17 +46,18 @@ try {
 }
 
 const html = await readFile(join(dist, 'index.html'), 'utf8')
-const attr = (tag, name) => new RegExp(`${name}="([^"]+)"`).exec(tag)?.[1]
+// HTML tag and attribute names are case-insensitive.
+const attr = (tag, name) => new RegExp(`${name}="([^"]+)"`, 'i').exec(tag)?.[1]
 const initialJs = new Set()
 const initialCss = new Set()
-for (const [tag] of html.matchAll(/<(?:script|link)\b[^>]*>/g)) {
-  if (tag.startsWith('<script') && /type="module"/.test(tag)) {
+for (const [tag] of html.matchAll(/<(?:script|link)\b[^>]*>/gi)) {
+  if (/^<script/i.test(tag) && /type="module"/i.test(tag)) {
     const src = attr(tag, 'src')
     if (src) initialJs.add(src)
-  } else if (/rel="modulepreload"/.test(tag)) {
+  } else if (/rel="modulepreload"/i.test(tag)) {
     const href = attr(tag, 'href')
     if (href) initialJs.add(href)
-  } else if (/rel="stylesheet"/.test(tag)) {
+  } else if (/rel="stylesheet"/i.test(tag)) {
     const href = attr(tag, 'href')
     if (href && !/^https?:/.test(href)) initialCss.add(href)
   }
