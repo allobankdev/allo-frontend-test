@@ -15,6 +15,10 @@ export default defineConfig({
     VueRouter({
       dts: 'typed-router.d.ts',
       caseSensitive: false,
+      // The list is the landing page: bundle it with the entry so its first
+      // paint does not wait on a second chunk request (mobile LCP). Detail and
+      // 404 stay lazy.
+      importMode: filepath => (/src\/pages\/index\.vue$/.test(filepath) ? 'sync' : 'async'),
     }),
     Vue({
       template: { transformAssetUrls },

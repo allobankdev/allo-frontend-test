@@ -11,8 +11,11 @@
  *   light text 16.3, muted 6.9, link 5.4, amber 4.6 on background
  */
 
-// Styles
-import 'vuetify/styles'
+// Styles: Vuetify core (reset, layers, transitions) plus only the utility
+// classes the app uses; the full 'vuetify/styles' bundle is ~300 KB of
+// render blocking CSS (see src/styles/vuetify-utilities.css).
+import 'vuetify/styles/core'
+import '@/styles/vuetify-utilities.css'
 
 // Composables
 import { createVuetify, type ThemeDefinition } from 'vuetify'
