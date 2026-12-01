@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    ActiveFilterChips: typeof import('./src/components/rockets/ActiveFilterChips.vue')['default']
     AppFooter: typeof import('./src/components/app/AppFooter.vue')['default']
     AppHeader: typeof import('./src/components/app/AppHeader.vue')['default']
     AppIcon: typeof import('./src/components/app/AppIcon.vue')['default']
@@ -32,6 +33,7 @@ declare module 'vue' {
     RocketCardSkeleton: typeof import('./src/components/rockets/RocketCardSkeleton.vue')['default']
     RocketCreateDialog: typeof import('./src/components/rockets/RocketCreateDialog.vue')['default']
     RocketFacts: typeof import('./src/components/rocket-detail/RocketFacts.vue')['default']
+    RocketFilters: typeof import('./src/components/rockets/RocketFilters.vue')['default']
     RocketGrid: typeof import('./src/components/rockets/RocketGrid.vue')['default']
     RocketHero: typeof import('./src/components/rocket-detail/RocketHero.vue')['default']
     RocketIllustration: typeof import('./src/components/illustrations/RocketIllustration.vue')['default']
