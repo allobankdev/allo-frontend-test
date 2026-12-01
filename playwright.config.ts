@@ -33,7 +33,9 @@ export default defineConfig({
   workers: isCI ? 2 : undefined,
   timeout: 45_000,
   expect: { timeout: 10_000 },
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: isCI
+    ? [['github'], ['list'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
   // Live smoke tests are opt in: they depend on the network and the real API.
   grep: runLive ? /@live/ : undefined,
   grepInvert: runLive ? undefined : /@live/,
