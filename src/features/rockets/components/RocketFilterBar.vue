@@ -28,6 +28,7 @@
           color="primary"
           density="compact"
           hide-details
+          inset
           label="Active only"
         />
 
@@ -42,23 +43,28 @@
       </v-col>
     </v-row>
 
-    <v-chip-group
+    <div
       v-if="families.length > 1"
-      aria-label="Filter by rocket family"
-      class="mt-2"
-      color="primary"
-      :model-value="family"
-      @update:model-value="onFamilyChange"
+      class="d-flex align-center flex-wrap ga-3 mt-2"
     >
-      <v-chip
-        v-for="name in families"
-        :key="name"
-        filter
-        :value="name"
+      <span class="text-body-2 text-medium-emphasis">Family</span>
+      <v-chip-group
+        aria-label="Filter by rocket family"
+        color="primary"
+        :model-value="family"
+        @update:model-value="onFamilyChange"
       >
-        {{ name }}
-      </v-chip>
-    </v-chip-group>
+        <v-chip
+          v-for="name in families"
+          :key="name"
+          filter
+          :value="name"
+          variant="outlined"
+        >
+          {{ name }}
+        </v-chip>
+      </v-chip-group>
+    </div>
 
     <p
       aria-live="polite"
@@ -88,3 +94,10 @@
     family.value = typeof value === 'string' ? value : null
   }
 </script>
+
+<style scoped>
+/* A disabled Reset button must stay readable, it explains how filters are cleared. */
+.v-btn--disabled {
+  opacity: 0.6;
+}
+</style>

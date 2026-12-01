@@ -115,6 +115,8 @@
 
   function onAdd (input: NewRocketInput): void {
     const rocket = store.addRocket(input)
+    // Active filters would hide the new rocket, so clear them to show it at the top of the list.
+    resetFilters()
     snackbarText.value = `${rocket.name} was added to the list`
     snackbar.value = true
   }

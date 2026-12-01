@@ -24,8 +24,10 @@
       </template>
     </v-card-item>
 
-    <v-card-text class="description text-medium-emphasis">
-      {{ rocket.description }}
+    <v-card-text class="text-medium-emphasis">
+      <p class="description">
+        {{ rocket.description }}
+      </p>
     </v-card-text>
   </v-card>
 </template>
@@ -49,6 +51,7 @@
 }
 
 .description {
+  margin: 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
