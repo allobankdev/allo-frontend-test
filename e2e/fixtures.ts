@@ -88,7 +88,8 @@ export interface ApiMock {
 }
 
 const API_PATTERN = /\/config\/launcher\/(?:(\d+|[^/?]+)\/)?(?:\?.*)?$/
-const IMAGE_PATTERN = /thespacedevs[^/]*\.digitaloceanspaces\.com\//
+// Anchored to the scheme and host so no other origin can match.
+const IMAGE_PATTERN = /^https?:\/\/thespacedevs[\w-]*\.(?:[\w-]+\.)?digitaloceanspaces\.com\//
 
 const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
 <rect width="800" height="600" fill="#3b3631"/><path d="M400 120 L440 360 L360 360 Z" fill="#ff8a3d"/>
