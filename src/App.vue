@@ -1,11 +1,73 @@
 <template>
   <v-app>
-    <v-main>
-      <router-view />
+    <a
+      class="skip-link"
+      href="#main-content"
+    >Skip to content</a>
+
+    <AppHeader />
+
+    <v-main
+      id="main-content"
+      tabindex="-1"
+      class="app-main"
+    >
+      <!-- Fade between routes. -->
+      <router-view v-slot="{ Component }">
+        <Transition
+          name="route-fade"
+          :css="fallbackFade"
+        >
+          <component :is="Component" />
+        </Transition>
+      </router-view>
     </v-main>
+
+    <AppFooter />
+
   </v-app>
 </template>
 
-<script lang="ts" setup>
-  //
+<script setup lang="ts">
+  import { computed } from 'vue'
+  import AppFooter from '@/components/app/AppFooter.vue'
+  import AppHeader from '@/components/app/AppHeader.vue'
+  import { useThemePreference } from '@/composables/useThemePreference'
+  import { useReducedMotion } from '@/lib/motion'
+
+  // Apply the persisted light / dark / system preference before first paint of content.
+  useThemePreference()
+
+  const reducedMotion = useReducedMotion()
+  const fallbackFade = computed(() => !reducedMotion.value)
 </script>
+
+<style scoped>
+.skip-link {
+  position: fixed;
+  top: var(--app-space-2);
+  left: var(--app-space-2);
+  z-index: 10000;
+  padding: var(--app-space-2) var(--app-space-4);
+  border-radius: var(--app-radius-sm);
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-150%);
+  transition: transform var(--app-duration-fast) var(--app-ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Footer always starts below the fold: no layout shift while a lazy page or its data loads. */
+.app-main {
+  min-height: 100dvh;
+}
+
+.app-main:focus {
+  outline: none;
+}
+</style>
