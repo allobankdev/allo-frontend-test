@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    ActiveFilterChips: typeof import('./src/components/rockets/ActiveFilterChips.vue')['default']
     AppFooter: typeof import('./src/components/app/AppFooter.vue')['default']
     AppHeader: typeof import('./src/components/app/AppHeader.vue')['default']
     AppIcon: typeof import('./src/components/app/AppIcon.vue')['default']
@@ -27,9 +28,14 @@ declare module 'vue' {
     ErrorIllustration: typeof import('./src/components/illustrations/ErrorIllustration.vue')['default']
     ErrorState: typeof import('./src/components/states/ErrorState.vue')['default']
     LaunchRecord: typeof import('./src/components/rocket-detail/LaunchRecord.vue')['default']
+    OrbitArt: typeof import('./src/components/illustrations/OrbitArt.vue')['default']
     RequiredLabel: typeof import('./src/components/form/RequiredLabel.vue')['default']
+    RocketCard: typeof import('./src/components/rockets/RocketCard.vue')['default']
+    RocketCardSkeleton: typeof import('./src/components/rockets/RocketCardSkeleton.vue')['default']
     RocketCreateDialog: typeof import('./src/components/rockets/RocketCreateDialog.vue')['default']
     RocketFacts: typeof import('./src/components/rocket-detail/RocketFacts.vue')['default']
+    RocketFilters: typeof import('./src/components/rockets/RocketFilters.vue')['default']
+    RocketGrid: typeof import('./src/components/rockets/RocketGrid.vue')['default']
     RocketHero: typeof import('./src/components/rocket-detail/RocketHero.vue')['default']
     RocketIllustration: typeof import('./src/components/illustrations/RocketIllustration.vue')['default']
     RocketImage: typeof import('./src/components/rockets/RocketImage.vue')['default']
