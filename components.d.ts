@@ -28,6 +28,7 @@ declare module 'vue' {
     ErrorState: typeof import('./src/components/states/ErrorState.vue')['default']
     LaunchRecord: typeof import('./src/components/rocket-detail/LaunchRecord.vue')['default']
     RequiredLabel: typeof import('./src/components/form/RequiredLabel.vue')['default']
+    RocketCreateDialog: typeof import('./src/components/rockets/RocketCreateDialog.vue')['default']
     RocketFacts: typeof import('./src/components/rocket-detail/RocketFacts.vue')['default']
     RocketHero: typeof import('./src/components/rocket-detail/RocketHero.vue')['default']
     RocketIllustration: typeof import('./src/components/illustrations/RocketIllustration.vue')['default']
