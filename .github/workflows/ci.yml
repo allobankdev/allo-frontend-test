@@ -129,7 +129,6 @@ jobs:
     if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    continue-on-error: true
     permissions:
       contents: read
     steps:
@@ -141,7 +140,13 @@ jobs:
         with:
           browser: chromium
       - name: Lighthouse CI (mocked API, mobile + desktop)
+        id: lighthouse
+        # Step level, so a missed budget is a warning, not a red check.
+        continue-on-error: true
         run: bun run bench:lh
+      - name: Flag missed budgets
+        if: ${{ steps.lighthouse.outcome == 'failure' }}
+        run: echo "::warning title=Lighthouse::A performance budget was missed. Scores are in the job summary and the lighthouse artifact."
       - name: Upload Lighthouse reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
