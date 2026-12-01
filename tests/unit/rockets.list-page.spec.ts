@@ -200,6 +200,13 @@ describe('useRocketFilters', () => {
     expect(api.hasActive.value).toBe(false)
   })
 
+  it('drops prototype keys from foreign params instead of copying them', async () => {
+    const { api, router } = await setup('/?__proto__=polluted&constructor=x&ref=share')
+    await api.toggleFamily('falcon')
+    expect(router.currentRoute.value.query).toEqual({ ref: 'share', family: 'falcon' })
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined()
+  })
+
   it('clearSearch replaces immediately', async () => {
     const { api, router } = await setup('/?q=x')
     const replace = vi.spyOn(router, 'replace')
