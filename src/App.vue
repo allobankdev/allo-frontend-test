@@ -25,6 +25,8 @@
 
     <AppFooter />
 
+    <AppToaster />
+
     <VueQueryDevtools
       v-if="VueQueryDevtools"
       button-position="bottom-left"
@@ -36,6 +38,7 @@
   import { computed, defineAsyncComponent } from 'vue'
   import AppFooter from '@/components/app/AppFooter.vue'
   import AppHeader from '@/components/app/AppHeader.vue'
+  import AppToaster from '@/components/app/AppToaster.vue'
   import { useThemePreference } from '@/composables/useThemePreference'
   import { useReducedMotion } from '@/lib/motion'
   import { supportsViewTransitions } from '@/router/view-transitions'
