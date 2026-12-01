@@ -25,7 +25,8 @@
     "e2e:webkit-server": "docker run --rm --init --ipc=host --network host --name pw-webkit-server mcr.microsoft.com/playwright:v1.65.1-noble /bin/sh -c \"npx -y playwright@1.65.1 run-server --port 3123 --host 127.0.0.1\"",
     "bench:bundle": "vite build --manifest && node scripts/bundle-size.mjs",
     "bench:lh": "node scripts/lighthouse.mjs",
-    "bench:lh:live": "LH_LIVE=1 node scripts/lighthouse.mjs"
+    "bench:lh:live": "LH_LIVE=1 node scripts/lighthouse.mjs",
+    "e2e:install:ci": "playwright install --with-deps"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
