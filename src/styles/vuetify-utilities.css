@@ -1,0 +1,508 @@
+/*
+ * Vuetify utility classes this app actually renders, extracted from
+ * vuetify/lib/styles/utilities.css (Vuetify 4.3). The full utilities sheet is
+ * 240 KB of render blocking CSS of which only these rules are used: rounded-*
+ * (rounded props), elevation-* (flat surfaces), mt-4 / ma-4 and the locale
+ * direction helpers. Theme color classes (bg-primary, text-primary) come from
+ * the Vuetify theme stylesheet at runtime, not from here.
+ *
+ * Using a new utility class in a template? Add its rule here (same layer).
+ */
+@property --v-elevation-overlay {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+@layer vuetify-utilities.helpers {
+  .elevation-0 {
+    box-shadow: 0px 0px 0px 0px rgba(var(--v-shadow-color), var(--v-shadow-key-opacity, 0.3)), 0px 0px 0px 0px rgba(var(--v-shadow-color), var(--v-shadow-ambient-opacity, 0.15));
+    --v-elevation-overlay: color-mix(in srgb, var(--v-elevation-overlay-color) 0%, transparent);
+  }
+  .elevation-1 {
+    box-shadow: 0px 1px 2px 0px rgba(var(--v-shadow-color), var(--v-shadow-key-opacity, 0.3)), 0px 1px 3px 1px rgba(var(--v-shadow-color), var(--v-shadow-ambient-opacity, 0.15));
+    --v-elevation-overlay: color-mix(in srgb, var(--v-elevation-overlay-color) 2%, transparent);
+  }
+  .elevation-2 {
+    box-shadow: 0px 1px 2px 0px rgba(var(--v-shadow-color), var(--v-shadow-key-opacity, 0.3)), 0px 2px 6px 2px rgba(var(--v-shadow-color), var(--v-shadow-ambient-opacity, 0.15));
+    --v-elevation-overlay: color-mix(in srgb, var(--v-elevation-overlay-color) 4%, transparent);
+  }
+  .elevation-3 {
+    box-shadow: 0px 1px 3px 0px rgba(var(--v-shadow-color), var(--v-shadow-key-opacity, 0.3)), 0px 4px 8px 3px rgba(var(--v-shadow-color), var(--v-shadow-ambient-opacity, 0.15));
+    --v-elevation-overlay: color-mix(in srgb, var(--v-elevation-overlay-color) 6%, transparent);
+  }
+  .elevation-4 {
+    box-shadow: 0px 2px 3px 0px rgba(var(--v-shadow-color), var(--v-shadow-key-opacity, 0.3)), 0px 6px 10px 4px rgba(var(--v-shadow-color), var(--v-shadow-ambient-opacity, 0.15));
+    --v-elevation-overlay: color-mix(in srgb, var(--v-elevation-overlay-color) 8%, transparent);
+  }
+  .elevation-5 {
+    box-shadow: 0px 4px 4px 0px rgba(var(--v-shadow-color), var(--v-shadow-key-opacity, 0.3)), 0px 8px 12px 6px rgba(var(--v-shadow-color), var(--v-shadow-ambient-opacity, 0.15));
+    --v-elevation-overlay: color-mix(in srgb, var(--v-elevation-overlay-color) 10%, transparent);
+  }
+}
+@layer vuetify-utilities.helpers {
+  .ma-4 {
+    margin: 16px;
+  }
+  .mt-4 {
+    margin-top: 16px;
+  }
+  .rounded-0 {
+    border-radius: 0;
+  }
+  .rounded-sm {
+    border-radius: 2px;
+  }
+  .rounded {
+    border-radius: 4px;
+  }
+  .rounded-md {
+    border-radius: 4px;
+  }
+  .rounded-lg {
+    border-radius: 8px;
+  }
+  .rounded-xl {
+    border-radius: 24px;
+  }
+  .rounded-pill {
+    border-radius: 9999px;
+  }
+  .rounded-circle {
+    border-radius: 50%;
+  }
+  .rounded-shaped {
+    border-radius: 24px 0;
+  }
+  .rounded-t-0 {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .rounded-t-sm {
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+  }
+  .rounded-t {
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+  }
+  .rounded-t-md {
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+  }
+  .rounded-t-lg {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+  .rounded-t-xl {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+  }
+  .rounded-t-pill {
+    border-top-left-radius: 9999px;
+    border-top-right-radius: 9999px;
+  }
+  .rounded-t-circle {
+    border-top-left-radius: 50%;
+    border-top-right-radius: 50%;
+  }
+  .rounded-t-shaped {
+    border-top-left-radius: 24px;
+    border-top-right-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-e-0 {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .v-locale--is-rtl .rounded-e-0 {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-e-sm {
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+  }
+  .v-locale--is-rtl .rounded-e-sm {
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+  }
+  .v-locale--is-ltr .rounded-e {
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-e {
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-e-md {
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-e-md {
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-e-lg {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+  .v-locale--is-rtl .rounded-e-lg {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+  }
+  .v-locale--is-ltr .rounded-e-xl {
+    border-top-right-radius: 24px;
+    border-bottom-right-radius: 24px;
+  }
+  .v-locale--is-rtl .rounded-e-xl {
+    border-top-left-radius: 24px;
+    border-bottom-left-radius: 24px;
+  }
+  .v-locale--is-ltr .rounded-e-pill {
+    border-top-right-radius: 9999px;
+    border-bottom-right-radius: 9999px;
+  }
+  .v-locale--is-rtl .rounded-e-pill {
+    border-top-left-radius: 9999px;
+    border-bottom-left-radius: 9999px;
+  }
+  .v-locale--is-ltr .rounded-e-circle {
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 50%;
+  }
+  .v-locale--is-rtl .rounded-e-circle {
+    border-top-left-radius: 50%;
+    border-bottom-left-radius: 50%;
+  }
+  .v-locale--is-ltr .rounded-e-shaped {
+    border-top-right-radius: 24px;
+    border-bottom-right-radius: 0;
+  }
+  .v-locale--is-rtl .rounded-e-shaped {
+    border-top-left-radius: 24px;
+    border-bottom-left-radius: 0;
+  }
+  .rounded-b-0 {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .rounded-b-sm {
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+  }
+  .rounded-b {
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+  }
+  .rounded-b-md {
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+  }
+  .rounded-b-lg {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+  .rounded-b-xl {
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+  }
+  .rounded-b-pill {
+    border-bottom-left-radius: 9999px;
+    border-bottom-right-radius: 9999px;
+  }
+  .rounded-b-circle {
+    border-bottom-left-radius: 50%;
+    border-bottom-right-radius: 50%;
+  }
+  .rounded-b-shaped {
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-s-0 {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  .v-locale--is-rtl .rounded-s-0 {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-s-sm {
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+  }
+  .v-locale--is-rtl .rounded-s-sm {
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+  }
+  .v-locale--is-ltr .rounded-s {
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-s {
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-s-md {
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-s-md {
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-s-lg {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+  }
+  .v-locale--is-rtl .rounded-s-lg {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+  .v-locale--is-ltr .rounded-s-xl {
+    border-top-left-radius: 24px;
+    border-bottom-left-radius: 24px;
+  }
+  .v-locale--is-rtl .rounded-s-xl {
+    border-top-right-radius: 24px;
+    border-bottom-right-radius: 24px;
+  }
+  .v-locale--is-ltr .rounded-s-pill {
+    border-top-left-radius: 9999px;
+    border-bottom-left-radius: 9999px;
+  }
+  .v-locale--is-rtl .rounded-s-pill {
+    border-top-right-radius: 9999px;
+    border-bottom-right-radius: 9999px;
+  }
+  .v-locale--is-ltr .rounded-s-circle {
+    border-top-left-radius: 50%;
+    border-bottom-left-radius: 50%;
+  }
+  .v-locale--is-rtl .rounded-s-circle {
+    border-top-right-radius: 50%;
+    border-bottom-right-radius: 50%;
+  }
+  .v-locale--is-ltr .rounded-s-shaped {
+    border-top-left-radius: 24px;
+    border-bottom-left-radius: 0;
+  }
+  .v-locale--is-rtl .rounded-s-shaped {
+    border-top-right-radius: 24px;
+    border-bottom-right-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-ts-0 {
+    border-top-left-radius: 0;
+  }
+  .v-locale--is-rtl .rounded-ts-0 {
+    border-top-right-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-ts-sm {
+    border-top-left-radius: 2px;
+  }
+  .v-locale--is-rtl .rounded-ts-sm {
+    border-top-right-radius: 2px;
+  }
+  .v-locale--is-ltr .rounded-ts {
+    border-top-left-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-ts {
+    border-top-right-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-ts-md {
+    border-top-left-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-ts-md {
+    border-top-right-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-ts-lg {
+    border-top-left-radius: 8px;
+  }
+  .v-locale--is-rtl .rounded-ts-lg {
+    border-top-right-radius: 8px;
+  }
+  .v-locale--is-ltr .rounded-ts-xl {
+    border-top-left-radius: 24px;
+  }
+  .v-locale--is-rtl .rounded-ts-xl {
+    border-top-right-radius: 24px;
+  }
+  .v-locale--is-ltr .rounded-ts-pill {
+    border-top-left-radius: 9999px;
+  }
+  .v-locale--is-rtl .rounded-ts-pill {
+    border-top-right-radius: 9999px;
+  }
+  .v-locale--is-ltr .rounded-ts-circle {
+    border-top-left-radius: 50%;
+  }
+  .v-locale--is-rtl .rounded-ts-circle {
+    border-top-right-radius: 50%;
+  }
+  .v-locale--is-ltr .rounded-ts-shaped {
+    border-top-left-radius: 24px 0;
+  }
+  .v-locale--is-rtl .rounded-ts-shaped {
+    border-top-right-radius: 24px 0;
+  }
+  .v-locale--is-ltr .rounded-te-0 {
+    border-top-right-radius: 0;
+  }
+  .v-locale--is-rtl .rounded-te-0 {
+    border-top-left-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-te-sm {
+    border-top-right-radius: 2px;
+  }
+  .v-locale--is-rtl .rounded-te-sm {
+    border-top-left-radius: 2px;
+  }
+  .v-locale--is-ltr .rounded-te {
+    border-top-right-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-te {
+    border-top-left-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-te-md {
+    border-top-right-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-te-md {
+    border-top-left-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-te-lg {
+    border-top-right-radius: 8px;
+  }
+  .v-locale--is-rtl .rounded-te-lg {
+    border-top-left-radius: 8px;
+  }
+  .v-locale--is-ltr .rounded-te-xl {
+    border-top-right-radius: 24px;
+  }
+  .v-locale--is-rtl .rounded-te-xl {
+    border-top-left-radius: 24px;
+  }
+  .v-locale--is-ltr .rounded-te-pill {
+    border-top-right-radius: 9999px;
+  }
+  .v-locale--is-rtl .rounded-te-pill {
+    border-top-left-radius: 9999px;
+  }
+  .v-locale--is-ltr .rounded-te-circle {
+    border-top-right-radius: 50%;
+  }
+  .v-locale--is-rtl .rounded-te-circle {
+    border-top-left-radius: 50%;
+  }
+  .v-locale--is-ltr .rounded-te-shaped {
+    border-top-right-radius: 24px 0;
+  }
+  .v-locale--is-rtl .rounded-te-shaped {
+    border-top-left-radius: 24px 0;
+  }
+  .v-locale--is-ltr .rounded-be-0 {
+    border-bottom-right-radius: 0;
+  }
+  .v-locale--is-rtl .rounded-be-0 {
+    border-bottom-left-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-be-sm {
+    border-bottom-right-radius: 2px;
+  }
+  .v-locale--is-rtl .rounded-be-sm {
+    border-bottom-left-radius: 2px;
+  }
+  .v-locale--is-ltr .rounded-be {
+    border-bottom-right-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-be {
+    border-bottom-left-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-be-md {
+    border-bottom-right-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-be-md {
+    border-bottom-left-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-be-lg {
+    border-bottom-right-radius: 8px;
+  }
+  .v-locale--is-rtl .rounded-be-lg {
+    border-bottom-left-radius: 8px;
+  }
+  .v-locale--is-ltr .rounded-be-xl {
+    border-bottom-right-radius: 24px;
+  }
+  .v-locale--is-rtl .rounded-be-xl {
+    border-bottom-left-radius: 24px;
+  }
+  .v-locale--is-ltr .rounded-be-pill {
+    border-bottom-right-radius: 9999px;
+  }
+  .v-locale--is-rtl .rounded-be-pill {
+    border-bottom-left-radius: 9999px;
+  }
+  .v-locale--is-ltr .rounded-be-circle {
+    border-bottom-right-radius: 50%;
+  }
+  .v-locale--is-rtl .rounded-be-circle {
+    border-bottom-left-radius: 50%;
+  }
+  .v-locale--is-ltr .rounded-be-shaped {
+    border-bottom-right-radius: 24px 0;
+  }
+  .v-locale--is-rtl .rounded-be-shaped {
+    border-bottom-left-radius: 24px 0;
+  }
+  .v-locale--is-ltr .rounded-bs-0 {
+    border-bottom-left-radius: 0;
+  }
+  .v-locale--is-rtl .rounded-bs-0 {
+    border-bottom-right-radius: 0;
+  }
+  .v-locale--is-ltr .rounded-bs-sm {
+    border-bottom-left-radius: 2px;
+  }
+  .v-locale--is-rtl .rounded-bs-sm {
+    border-bottom-right-radius: 2px;
+  }
+  .v-locale--is-ltr .rounded-bs {
+    border-bottom-left-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-bs {
+    border-bottom-right-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-bs-md {
+    border-bottom-left-radius: 4px;
+  }
+  .v-locale--is-rtl .rounded-bs-md {
+    border-bottom-right-radius: 4px;
+  }
+  .v-locale--is-ltr .rounded-bs-lg {
+    border-bottom-left-radius: 8px;
+  }
+  .v-locale--is-rtl .rounded-bs-lg {
+    border-bottom-right-radius: 8px;
+  }
+  .v-locale--is-ltr .rounded-bs-xl {
+    border-bottom-left-radius: 24px;
+  }
+  .v-locale--is-rtl .rounded-bs-xl {
+    border-bottom-right-radius: 24px;
+  }
+  .v-locale--is-ltr .rounded-bs-pill {
+    border-bottom-left-radius: 9999px;
+  }
+  .v-locale--is-rtl .rounded-bs-pill {
+    border-bottom-right-radius: 9999px;
+  }
+  .v-locale--is-ltr .rounded-bs-circle {
+    border-bottom-left-radius: 50%;
+  }
+  .v-locale--is-rtl .rounded-bs-circle {
+    border-bottom-right-radius: 50%;
+  }
+  .v-locale--is-ltr .rounded-bs-shaped {
+    border-bottom-left-radius: 24px 0;
+  }
+  .v-locale--is-rtl .rounded-bs-shaped {
+    border-bottom-right-radius: 24px 0;
+  }
+}
