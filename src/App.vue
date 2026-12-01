@@ -25,11 +25,15 @@
 
     <AppFooter />
 
+    <VueQueryDevtools
+      v-if="VueQueryDevtools"
+      button-position="bottom-left"
+    />
   </v-app>
 </template>
 
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, defineAsyncComponent } from 'vue'
   import AppFooter from '@/components/app/AppFooter.vue'
   import AppHeader from '@/components/app/AppHeader.vue'
   import { useThemePreference } from '@/composables/useThemePreference'
@@ -40,6 +44,11 @@
 
   const reducedMotion = useReducedMotion()
   const fallbackFade = computed(() => !reducedMotion.value)
+
+  // Dev only, lazy loaded: dropped from the production bundle.
+  const VueQueryDevtools = import.meta.env.DEV
+    ? defineAsyncComponent(() => import('@tanstack/vue-query-devtools').then(m => m.VueQueryDevtools))
+    : null
 </script>
 
 <style scoped>
