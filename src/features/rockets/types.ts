@@ -1,5 +1,5 @@
 /**
- * The internal rocket model. It is display-ready: fallbacks and formatting are applied once,
+ * The internal rocket model. It is display-ready: the mapper applies fallbacks and formatting once,
  * so components never check for missing data themselves.
  */
 export interface Rocket {
@@ -13,6 +13,16 @@ export interface Rocket {
   family: string
   active: boolean
   isUserAdded: boolean
+}
+
+/** What the add-rocket form hands over. Optional fields are null when left empty. */
+export interface NewRocketInput {
+  name: string
+  description: string | null
+  imageUrl: string | null
+  costPerLaunch: number | null
+  country: string | null
+  firstFlight: string | null
 }
 
 export type LoadStatus = 'idle' | 'loading' | 'success' | 'error'

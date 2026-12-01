@@ -1,9 +1,11 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { ApiError } from '@/shared/api/http'
 import { rocket } from '@/test/fixtures'
 import * as rocketApi from '../../api/rocketApi'
+import { useRocketStore } from '../../store/useRocketStore'
 import { useRocketDetail } from '../useRocketDetail'
 
 vi.mock('../../api/rocketApi')
@@ -24,10 +26,22 @@ function mountWith (id: string) {
 
 describe('useRocketDetail', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
     fetchRocketById.mockReset()
   })
 
-  it('fetches the rocket on mount', async () => {
+  it('uses the rocket already in the store without calling the API', async () => {
+    useRocketStore().userRockets = [rocket({ id: 'local-1', name: 'Mine' })]
+
+    const { detail } = mountWith('local-1')
+    await flushPromises()
+
+    expect(detail.status.value).toBe('success')
+    expect(detail.rocket.value?.name).toBe('Mine')
+    expect(fetchRocketById).not.toHaveBeenCalled()
+  })
+
+  it('fetches the rocket on a direct visit', async () => {
     fetchRocketById.mockResolvedValue(rocket({ id: '164', name: 'Falcon 9 Block 5' }))
 
     const { detail } = mountWith('164')
@@ -46,7 +60,7 @@ describe('useRocketDetail', () => {
     expect(missing.detail.status.value).toBe('not-found')
 
     fetchRocketById.mockClear()
-    const junk = mountWith('abc')
+    const junk = mountWith('local-unknown')
     await flushPromises()
     expect(junk.detail.status.value).toBe('not-found')
     expect(fetchRocketById).not.toHaveBeenCalled()
