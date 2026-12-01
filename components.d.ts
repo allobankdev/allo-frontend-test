@@ -15,6 +15,7 @@ declare module 'vue' {
     AppHeader: typeof import('./src/components/app/AppHeader.vue')['default']
     AppIcon: typeof import('./src/components/app/AppIcon.vue')['default']
     AppLogo: typeof import('./src/components/app/AppLogo.vue')['default']
+    AppToaster: typeof import('./src/components/app/AppToaster.vue')['default']
     AsyncBoundary: typeof import('./src/components/states/AsyncBoundary.vue')['default']
     BackLink: typeof import('./src/components/rocket-detail/BackLink.vue')['default']
     CountryBadge: typeof import('./src/components/rocket-detail/CountryBadge.vue')['default']
