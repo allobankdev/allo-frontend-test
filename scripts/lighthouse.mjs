@@ -9,7 +9,7 @@
 // Usage: node scripts/lighthouse.mjs [mobile|desktop ...]   (default: both)
 // Env:   LH_RUNS (runs per URL, default 3), LH_LIVE, CHROME_PATH
 import { spawnSync } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { appendFile, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
@@ -79,4 +79,20 @@ for (const row of rows) {
   )
 }
 console.log(`\nBudgets: ${failed ? 'FAIL (see assertion output above)' : 'PASS'}\n`)
+
+// GitHub Actions job summary (markdown), only when running in CI.
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const ms = value => String(Math.round(value ?? 0))
+  const lines = [
+    `### Lighthouse (${live ? 'live API' : 'mocked API'}, representative runs)`,
+    '',
+    '| Preset | URL | Perf | A11y | Best practices | SEO | FCP ms | LCP ms | TBT ms | CLS |',
+    '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+    ...rows.map(row => `| ${row.preset} | \`${row.url}\` | ${pct(row.performance).trim()} | ${pct(row.accessibility).trim()} | ${pct(row['best-practices']).trim()} | ${pct(row.seo).trim()} | ${ms(row.fcp)} | ${ms(row.lcp)} | ${ms(row.tbt)} | ${(row.cls ?? 0).toFixed(3)} |`),
+    '',
+    `Budgets: **${failed ? 'FAIL' : 'PASS'}** (report only in CI, see the uploaded .lighthouseci artifact)`,
+    '',
+  ]
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'))
+}
 process.exit(failed ? 1 : 0)

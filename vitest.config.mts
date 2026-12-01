@@ -20,7 +20,7 @@ export default mergeConfig(
       coverage: {
         provider: 'v8',
         include: ['src/api/**', 'src/features/**', 'src/lib/**'],
-        reporter: ['text', 'html'],
+        reporter: ['text', 'html', 'json-summary'],
       },
     },
   }),

@@ -9,7 +9,7 @@
 // Usage: node scripts/bundle-size.mjs [distDir]   (default: dist)
 // Env:   BUNDLE_BUDGET_JS_KB (default 200)
 import { mdiAbacus, mdiZodiacPisces } from '@mdi/js'
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { appendFile, readdir, readFile, stat } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib'
@@ -159,5 +159,20 @@ console.log(`\n@mdi/js tree shaken: ${unusedIconLeaked ? 'NO (unused icon paths 
 const budgetBytes = BUDGET_JS_KB * 1024
 const ok = summary.initialJs.gzip < budgetBytes && !unusedIconLeaked
 console.log(`Initial JS gzip budget: ${kb(summary.initialJs.gzip)} / ${BUDGET_JS_KB} KB  ${summary.initialJs.gzip < budgetBytes ? 'PASS' : 'FAIL'}\n`)
+
+// GitHub Actions job summary (markdown), only when running in CI.
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const lines = [
+    '### Bundle size',
+    '',
+    '| Check | Value | Result |',
+    '| --- | --- | --- |',
+    `| Initial JS (gzip) | ${kb(summary.initialJs.gzip)} / ${BUDGET_JS_KB} KB | ${summary.initialJs.gzip < budgetBytes ? 'PASS' : 'FAIL'} |`,
+    `| @mdi/js tree shaken | ${unusedIconLeaked ? 'no' : 'yes'} | ${unusedIconLeaked ? 'FAIL' : 'PASS'} |`,
+    ...routeRows.map(row => `| First load \`${row.route}\` | JS ${kb(row.jsGzip)}, CSS ${kb(row.cssGzip)} | info |`),
+    '',
+  ]
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'))
+}
 
 process.exit(ok ? 0 : 1)
