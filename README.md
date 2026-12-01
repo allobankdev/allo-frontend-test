@@ -173,3 +173,13 @@ src/router/         routes, scroll behaviour, View Transitions
 - Lighthouse desktop: 96 perf on `/` and 100 on `/rockets/164`. Accessibility and best practices 95 to 100.
 - Lighthouse mobile: 80 perf on `/` and 78 on `/rockets/164`. Most of the remaining cost is client-side rendering on a throttled CPU.
 - Initial JS: about 171 KB gzip.
+
+### Contributing
+
+Work happens on short lived topic branches cut from `feat/allo-spacex`, one pull request per logical change.
+
+- **Branches:** `<type>/<kebab-scope>`, for example `feat/rocket-list`, `fix/dialog-focus`, `ci/github-actions`.
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) with a scope, imperative subject under 72 characters, body for the why: `feat(rockets): add optimistic create mutation with rollback`.
+- **Types:** `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `ci`, `chore`.
+- **Pull requests:** fill in the template, keep them small and green (`lint:check`, `type-check`, `test:unit`), merge with a merge commit so the individual commits stay readable.
+- **Reviews:** `CODEOWNERS` requests review automatically; CI must report `CI OK` before merging.
