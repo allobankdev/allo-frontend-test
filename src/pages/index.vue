@@ -14,8 +14,15 @@
 
     <StateView
       empty-title="No rockets yet"
-      :status="status"
+      :error-message="error ?? undefined"
+      loading-label="Loading rockets..."
+      :status="viewStatus"
+      @retry="retry"
     >
+      <template #loading>
+        <RocketGridSkeleton />
+      </template>
+
       <RocketGrid :rockets="rockets" />
     </StateView>
   </v-container>
@@ -26,8 +33,18 @@
   import StateView from '@/shared/components/StateView.vue'
   import type { ViewStatus } from '@/shared/types'
   import RocketGrid from '@/features/rockets/components/RocketGrid.vue'
-  import { SAMPLE_ROCKETS } from '@/features/rockets/data/sampleRockets'
+  import RocketGridSkeleton from '@/features/rockets/components/RocketGridSkeleton.vue'
+  import { useRocketList } from '@/features/rockets/composables/useRocketList'
 
-  const rockets = SAMPLE_ROCKETS
-  const status = computed<ViewStatus>(() => rockets.length === 0 ? 'empty' : 'success')
+  const { rockets, status, error, retry } = useRocketList()
+
+  const viewStatus = computed<ViewStatus>(() => {
+    if (status.value === 'error') {
+      return 'error'
+    }
+    if (status.value !== 'success') {
+      return 'loading'
+    }
+    return rockets.value.length === 0 ? 'empty' : 'success'
+  })
 </script>

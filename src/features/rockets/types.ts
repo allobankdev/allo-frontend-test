@@ -14,3 +14,5 @@ export interface Rocket {
   active: boolean
   isUserAdded: boolean
 }
+
+export type LoadStatus = 'idle' | 'loading' | 'success' | 'error'
