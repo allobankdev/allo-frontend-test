@@ -1,0 +1,9 @@
+# zizmor configuration: https://docs.zizmor.sh/configuration/
+rules:
+  self-repository:
+    # Local actions are referenced with `./.github/actions/*`. Every job checks
+    # out only this repository (persist-credentials: false) and never clones
+    # other code before those steps, so the workspace-state risk this audit
+    # targets does not apply. Revisit once the `$/` same-repo syntax is
+    # supported by actionlint and confirmed in GitHub's docs.
+    disable: true
