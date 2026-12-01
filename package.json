@@ -11,9 +11,16 @@
     "type-check": "vue-tsc --build --force",
     "lint": "eslint . --fix",
     "lint:check": "eslint .",
+    "test": "run-s test:unit test:e2e",
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:live": "PW_LIVE=1 playwright test --project=chromium",
+    "test:e2e:report": "playwright show-report",
+    "e2e:install": "playwright install chromium webkit",
+    "e2e:webkit-server": "docker run --rm --init --ipc=host --network host --name pw-webkit-server mcr.microsoft.com/playwright:v1.65.1-noble /bin/sh -c \"npx -y playwright@1.65.1 run-server --port 3123 --host 127.0.0.1\""
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
@@ -28,7 +35,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.1",
     "@tanstack/vue-query-devtools": "^6.4.7",
     "@tsconfig/node24": "^24.0.6",
     "@types/node": "^24.19.4",
