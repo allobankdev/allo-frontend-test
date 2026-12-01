@@ -82,6 +82,12 @@ Good luck with your assignment! Don't hesitate to contact us if you have any que
 
 ## Implementation notes
 
+[![CI](https://github.com/violiarns28/allo-frontend-test/actions/workflows/ci.yml/badge.svg)](https://github.com/violiarns28/allo-frontend-test/actions/workflows/ci.yml)
+[![Deploy](https://github.com/violiarns28/allo-frontend-test/actions/workflows/deploy.yml/badge.svg)](https://github.com/violiarns28/allo-frontend-test/actions/workflows/deploy.yml)
+[![Security](https://github.com/violiarns28/allo-frontend-test/actions/workflows/security.yml/badge.svg)](https://github.com/violiarns28/allo-frontend-test/actions/workflows/security.yml)
+
+Live: https://violiarns28.github.io/allo-frontend-test/
+
 ### Run it
 
 ```bash
@@ -102,6 +108,27 @@ bun run dev               # http://localhost:3000
 | `bun run check:icons` | Fails if an icon bypasses `AppIcon` (and so would not animate) |
 
 WebKit E2E on non-Ubuntu Linux: start `bun run e2e:webkit-server` (Docker) and run with `PW_WEBKIT_WS=ws://127.0.0.1:3123/`.
+
+### CI/CD (GitHub Actions)
+
+| Workflow | Trigger | What it does |
+| --- | --- | --- |
+| `ci.yml` | PR, merge queue, manual, called by deploy | Lint, type-check, icon check; Vitest with coverage; build + bundle budget; Playwright on 4 projects (matrix); Lighthouse (report only); `ci-ok` aggregate gate |
+| `deploy.yml` | push to `main` | Runs the full CI gate, builds with the Pages base path, adds a `404.html` SPA fallback, deploys to GitHub Pages |
+| `security.yml` | PR, `main`, weekly | CodeQL (`security-extended`), dependency review (high severity, GPL/AGPL denied), actionlint + zizmor on workflows |
+| `live-smoke.yml` | nightly, manual | Smoke test against the real lldev API; opens or updates an issue on failure |
+| `dependabot.yml` | weekly | Grouped Bun and Actions updates, 7 day cooldown |
+
+Conventions: actions pinned by full commit SHA, `permissions: {}` by default with per-job grants, `persist-credentials: false`, job timeouts, PR concurrency cancellation, frozen lockfile, shared setup in `.github/actions/`.
+
+One-time repo setup: Settings > Pages > Source: **GitHub Actions**; branch protection on `main` requiring the `CI OK` and `CodeQL` checks.
+
+Lint the workflows locally:
+
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
+docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1 --offline .github
+```
 
 ### Stack
 
