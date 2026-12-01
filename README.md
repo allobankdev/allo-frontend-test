@@ -1,79 +1,173 @@
-# Allo Bank Frontend Technical Assignment
 
-In this assignment, you’re assigned to create a website that displays rockets. This website only has two screens: rocket list screen and rocket detail screen. Here are the requirements:
+# 🚀 Rocket Explorer
 
-### Functional Requirements
-- As a user, I want to see a list of rockets in the rocket list screen (Show each rocket image, rocket name, and rocket description)
-- As a user, I want to be able to filter the rockets in the rocket list screen
-- As a user, I want to be able to add the new rocket in the rocket list screen (the API is read-only, so the new rocket only needs to appear in the running app)
-- As a user, I want to be able to see the rocket detail by clicking a rocket in the rocket list screen (Show rocket image, rocket name, rocket description, cost per launch, country, first flight)
-- As a user, I want both screens to still display correctly when some rocket data is missing
+A responsive rocket exploration web application developed for the Allo Bank Frontend Technical Assignment.
 
-### API
+Rocket Explorer allows users to discover SpaceX launch vehicles, explore their technical specifications, search for rockets, and add custom rockets to their collection.
 
-Use the Launch Library 2 API by The Space Devs for rocket data.
-Docs: https://thespacedevs.com/llapi
+## Features
 
-Rocket list (returns all 13 SpaceX rockets in a single request):
+- Fetch SpaceX rockets from the Launch Library 2 API.
+- Search and filter rockets by name in real time.
+- View detailed rocket specifications.
+- Add custom rockets through a modal form.
+- Manage global application state using Zustand.
+- Input validation and submission feedback.
+- Loading, error, retry, success, and empty states.
+- Graceful handling of missing rocket data.
+- Image fallback for unavailable rocket images.
+- Responsive layout for mobile, tablet, and desktop.
+- Reusable React components.
 
-    GET https://lldev.thespacedevs.com/2.2.0/config/launcher/?manufacturer__name=SpaceX&mode=detailed&limit=20
+## Tech Stack
 
-Single rocket:
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend library |
+| JavaScript | Programming language |
+| Vite | Development and build tool |
+| Tailwind CSS | Styling and responsive design |
+| Zustand | Global state management |
+| React Router | Client-side routing |
+| Lucide React | Icon library |
+| Fetch API | HTTP requests |
 
-    GET https://lldev.thespacedevs.com/2.2.0/config/launcher/:id/
+## Getting Started
 
-`mode=detailed` is required — without it the response omits `description`
-and the other detail fields. `limit=20` is required too — the default page size
-is 10, so without it you get 10 rockets and a `next` page instead of all 13.
+### Prerequisites
 
-**API version:** use `2.2.0` as shown above. The docs site now showcases
-`2.3.0`, but `2.2.0` is still live with no announced end-of-life, and the field
-names in the table below are the `2.2.0` ones. Don't migrate: `2.3.0` renames
-the endpoint to `/2.3.0/launcher_configurations/` and moves several of these
-fields (`image_url` becomes `image.image_url`, `manufacturer.country_code`
-becomes a `manufacturer.country` array). Both versions return the same 13
-rockets.
+- Node.js compatible with the installed Vite version
+- npm
+- Git
 
-| Requirement      | Field                              |
-| ---------------- | ---------------------------------- |
-| rocket image     | `image_url`                        |
-| rocket name      | `full_name`                        |
-| description      | `description`                      |
-| cost per launch  | `launch_cost`                      |
-| country          | `manufacturer.country_code`        |
-| first flight     | `maiden_flight`                    |
+### Installation
 
-**Rate limit:** the API allows 15 requests/hour for anonymous users. Use the
-`lldev.thespacedevs.com` host shown above during development — it serves the
-same data with a far more generous limit. The production host,
-`ll.thespacedevs.com`, will throttle you quickly.
+Clone the submitted repository and navigate to the project directory.
 
-Note that some rockets have missing values for `launch_cost`, `maiden_flight`,
-and `image_url`.
+Install the dependencies:
 
-### Non-Functional Requirements
-- Use the Launch Library 2 API (see the API section above) for getting the rocket data
-- Implement routers
-- Implement state management
-- Implement lifecycles
-- Create components based will be + points
-- UI states (Loading, Fail/Retry, and Success)
-- Show loading when waiting response from API
-- If an error occurred, user can retry by pressing retry button
-- Show result when get response from API
+```bash
+npm install
+```
 
-### Nice to have characteristics
-Responsive design
-You don’t need to worry about the detailed design, we’re not interested in your artistic prowess (for now), put your efforts on creating a readable/clean/maintainable source code.
+Start the development server:
 
-### Submission
+```bash
+npm run dev
+```
 
-1.  **Fork** this repository.
+Open the local URL displayed in the terminal.
 
-2.  Implement your solution on a dedicated feature branch (e.g., `feat/allo-spacex`).
+### Production Build
 
-3.  When complete, submit your solution via a **Pull Request (PR)** back to the main repository.
-   
-4.  Please complete the form to submit your technical test: [Click Here](https://forms.gle/YAbAQxPuJAdDYmRW7)
+```bash
+npm run build
+```
 
-Good luck with your assignment! Don't hesitate to contact us if you have any questions about the assignment process.
+Preview the production build:
+
+```bash
+npm run preview
+```
+
+### Linting
+
+```bash
+npm run lint
+```
+
+## Application Routes
+
+| Route | Description |
+|---|---|
+| `/` | Rocket collection and search |
+| `/rockets/:id` | Rocket detail page |
+
+## API Integration
+
+This application uses the Launch Library 2 API version 2.2.0 provided by The Space Devs.
+
+### Get Rocket List
+
+```http
+GET https://lldev.thespacedevs.com/2.2.0/config/launcher/?manufacturer__name=SpaceX&mode=detailed&limit=20
+```
+
+### Get Rocket Detail
+
+```http
+GET https://lldev.thespacedevs.com/2.2.0/config/launcher/:id/
+```
+
+API documentation:
+https://thespacedevs.com/llapi
+
+## State Management
+
+Zustand is used to manage shared application state.
+
+The store separates API rockets and locally added rockets to prevent newly added rockets from being overwritten when API data is fetched again.
+
+- `apiRockets`: Rocket data retrieved from the API.
+- `localRockets`: Custom rockets added by the user.
+- `loading`: API loading status.
+- `error`: API error message.
+- `fetchRockets`: Fetch rocket data.
+- `addRocket`: Add a custom rocket.
+
+Local React state is used for search, form input, modal visibility, and submission feedback.
+
+## Project Structure
+
+```text
+src/
+├── components/
+│   ├── Navbar.jsx
+│   ├── Footer.jsx
+│   ├── DetailInfo.jsx
+│   ├── EmptyState.jsx
+│   ├── ErrorState.jsx
+│   ├── Loading.jsx
+│   ├── RocketCard.jsx
+│   ├── RocketForm.jsx
+│   └── SearchBar.jsx
+├── pages/
+│   ├── RocketList.jsx
+│   └── RocketDetail.jsx
+├── stores/
+│   └── useRocketStore.js
+├── utils/
+│   └── formatCurrency.js
+├── App.jsx
+├── index.css
+└── main.jsx
+```
+
+## Architectural Decisions
+
+- Component-based architecture for maintainability and reusability.
+- Separation of UI components, application state, and utility functions.
+- Zustand for lightweight shared state management.
+- React Router for navigation between application pages.
+- React hooks for state management and API request lifecycles.
+- AbortController to cancel obsolete rocket detail requests.
+- Tailwind CSS for consistent and responsive styling.
+- Defensive handling of missing and invalid API data.
+
+## Limitations
+
+The Launch Library 2 API is read-only. Custom rockets are stored in the application's in-memory state and remain available during navigation.
+
+Custom rocket data is reset when the application is refreshed.
+
+No backend or database is required for this implementation.
+
+## Assignment Reference
+
+https://github.com/allobankdev/allo-frontend-test
+
+## Author
+
+**Reva Yulian Satria**
+
+Developed as part of the Allo Bank Frontend Technical Assignment.
