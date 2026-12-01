@@ -10,6 +10,9 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Sub path deploys (GitHub Pages serves /<repo>/). Router and assets read it
+  // through import.meta.env.BASE_URL.
+  base: process.env.VITE_BASE || '/',
   plugins: [
     // Must run before Vue(): file based routing from src/pages
     VueRouter({
