@@ -86,28 +86,25 @@ jobs:
     name: E2E (${{ matrix.project }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # Official Playwright image: browsers and their system packages are
+    # preinstalled, so no apt step (that alone took up to 28 min on WebKit).
+    # Keep the tag in step with @playwright/test in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - project: chromium
-            browser: chromium
-          - project: mobile-chrome
-            browser: chromium
-          - project: webkit
-            browser: webkit
-          - project: mobile-safari
-            browser: webkit
+        project: [chromium, mobile-chrome, webkit, mobile-safari]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - uses: ./.github/actions/playwright
         with:
-          browser: ${{ matrix.browser }}
+          container: 'true'
       - name: Playwright
         env:
           PROJECT: ${{ matrix.project }}
