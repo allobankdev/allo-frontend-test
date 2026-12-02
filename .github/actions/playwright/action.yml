@@ -1,0 +1,36 @@
+name: Setup Playwright browser
+description: Cached Playwright browser binaries plus their OS dependencies.
+
+inputs:
+  browser:
+    description: Playwright browser to install (chromium or webkit)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Resolve Playwright version
+      id: version
+      shell: bash
+      run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Playwright browsers
+      id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.version.outputs.version }}-${{ inputs.browser }}
+
+    - name: Install browser and OS dependencies
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: bunx playwright install --with-deps "$BROWSER"
+
+    - name: Install OS dependencies only (browser cached)
+      if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: bunx playwright install-deps "$BROWSER"
