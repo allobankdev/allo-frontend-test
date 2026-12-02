@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="No rocket image available">
+  <rect width="800" height="500" fill="#1c2230"/>
+  <g fill="none" stroke="#4b556b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M400 110c48 52 62 118 50 190h-100c-12-72 2-138 50-190z"/>
+    <circle cx="400" cy="226" r="22"/>
+    <path d="M350 300l-46 54 52-14M450 300l46 54-52-14M380 350l20 46 20-46"/>
+  </g>
+</svg>

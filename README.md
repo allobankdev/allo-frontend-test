@@ -1,79 +1,75 @@
-# Allo Bank Frontend Technical Assignment
+# SpaceX Rockets
 
-In this assignment, you’re assigned to create a website that displays rockets. This website only has two screens: rocket list screen and rocket detail screen. Here are the requirements:
+A small Vue 3 app that lists SpaceX rockets from the [Launch Library 2](https://thespacedevs.com/llapi) API and shows the details of each one. This is my solution for the Allo Bank frontend technical assignment.
 
-### Functional Requirements
-- As a user, I want to see a list of rockets in the rocket list screen (Show each rocket image, rocket name, and rocket description)
-- As a user, I want to be able to filter the rockets in the rocket list screen
-- As a user, I want to be able to add the new rocket in the rocket list screen (the API is read-only, so the new rocket only needs to appear in the running app)
-- As a user, I want to be able to see the rocket detail by clicking a rocket in the rocket list screen (Show rocket image, rocket name, rocket description, cost per launch, country, first flight)
-- As a user, I want both screens to still display correctly when some rocket data is missing
+## Features
 
-### API
+- **List screen:** image, name and description for every rocket, with search by name, family chips, an "Active only" switch and a "Reset filters" button.
+- **Add a rocket:** a dialog with validation. Only the name is required. The new rocket appears at the top of the list and lives in the running app only (the API is read-only).
+- **Detail screen:** image, name, description, cost per launch, country and first flight.
+- **Missing data:** a rocket without an image, cost, date or description still renders. Fallbacks come from one place (`features/rockets/utils/fallbacks.ts`).
+- **UI states:** loading skeletons, an error message with a **Retry** button, and the success view. An empty filter result offers "Clear filters".
+- **Responsive:** 1 column on phones, 2 on tablets, 3 to 4 on desktops. The detail page stacks image and text on small screens.
 
-Use the Launch Library 2 API by The Space Devs for rocket data.
-Docs: https://thespacedevs.com/llapi
+## Stack
 
-Rocket list (returns all 13 SpaceX rockets in a single request):
+Vue 3, Vuetify 3, TypeScript (strict), Vite, file-based routing (`unplugin-vue-router`), Pinia for state, Vitest and Vue Test Utils for tests. No other UI or HTTP library: a thin `fetch` wrapper is enough for one public API.
 
-    GET https://lldev.thespacedevs.com/2.2.0/config/launcher/?manufacturer__name=SpaceX&mode=detailed&limit=20
+## Getting started
 
-Single rocket:
+Requires Node 22.
 
-    GET https://lldev.thespacedevs.com/2.2.0/config/launcher/:id/
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
 
-`mode=detailed` is required — without it the response omits `description`
-and the other detail fields. `limit=20` is required too — the default page size
-is 10, so without it you get 10 rockets and a `next` page instead of all 13.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Type-check (`vue-tsc`) and build for production |
+| `npm run preview` | Serve the production build |
+| `npm run lint` | ESLint (with `--fix`) |
+| `npm test` | Run the unit tests once |
+| `npm run test:watch` | Run the unit tests in watch mode |
 
-**API version:** use `2.2.0` as shown above. The docs site now showcases
-`2.3.0`, but `2.2.0` is still live with no announced end-of-life, and the field
-names in the table below are the `2.2.0` ones. Don't migrate: `2.3.0` renames
-the endpoint to `/2.3.0/launcher_configurations/` and moves several of these
-fields (`image_url` becomes `image.image_url`, `manufacturer.country_code`
-becomes a `manufacturer.country` array). Both versions return the same 13
-rockets.
+### Configuration
 
-| Requirement      | Field                              |
-| ---------------- | ---------------------------------- |
-| rocket image     | `image_url`                        |
-| rocket name      | `full_name`                        |
-| description      | `description`                      |
-| cost per launch  | `launch_cost`                      |
-| country          | `manufacturer.country_code`        |
-| first flight     | `maiden_flight`                    |
+The API host comes from `VITE_API_BASE_URL` and defaults to `https://lldev.thespacedevs.com`. Copy `.env.example` to `.env.local` to change it. The default is the development host on purpose: the production host (`ll.thespacedevs.com`) allows only 15 requests per hour. The API version is pinned to `2.2.0` in the API module.
 
-**Rate limit:** the API allows 15 requests/hour for anonymous users. Use the
-`lldev.thespacedevs.com` host shown above during development — it serves the
-same data with a far more generous limit. The production host,
-`ll.thespacedevs.com`, will throttle you quickly.
+## Structure
 
-Note that some rockets have missing values for `launch_cost`, `maiden_flight`,
-and `image_url`.
+```
+src/
+├── pages/                    routes: / (list), /rockets/:id (detail), catch-all (not found)
+├── features/rockets/
+│   ├── api/                  rocketApi (fetch calls) and rocketMapper (API shape -> Rocket)
+│   ├── store/                Pinia store: list cache, load status, rockets added in the app
+│   ├── composables/          useRocketFilter, useAddRocketForm, useRocketDetail
+│   ├── components/           presentational components (card, grid, filter bar, dialog, detail view)
+│   ├── utils/                format (cost, date), fallbacks, validation rules
+│   └── types.ts              internal Rocket model
+├── shared/
+│   ├── api/http.ts           the only place that calls fetch, maps failures to friendly errors
+│   └── components/           StateView (loading / error + retry / empty), NotFoundView
+└── plugins/                  Vuetify theme (space dark palette), Pinia, router
+```
 
-### Non-Functional Requirements
-- Use the Launch Library 2 API (see the API section above) for getting the rocket data
-- Implement routers
-- Implement state management
-- Implement lifecycles
-- Create components based will be + points
-- UI states (Loading, Fail/Retry, and Success)
-- Show loading when waiting response from API
-- If an error occurred, user can retry by pressing retry button
-- Show result when get response from API
+## Design decisions
 
-### Nice to have characteristics
-Responsive design
-You don’t need to worry about the detailed design, we’re not interested in your artistic prowess (for now), put your efforts on creating a readable/clean/maintainable source code.
+- **Layers.** Page -> composable -> store -> API module. Components never call `fetch`. Only the mapper knows the API field names, so components work with one display-ready `Rocket` model.
+- **Fallbacks once.** The mapper turns `null` and empty values into explicit fallbacks ("No description available.", "Not available", a placeholder image) and formats cost and dates. Components never check for `null`.
+- **State management.** One Pinia store holds the API list, the rockets added in the app, the load status and the error. The list loads once and is cached, so moving between pages does not refetch. `retry()` re-runs the load, and concurrent calls share one request.
+- **Filters are local UI state,** not in the store and not in the URL. They live in `useRocketFilter` at module level, so going to a detail page and pressing back returns to the same filtered list. A page reload clears them. "Reset filters" restores the defaults.
+- **Detail page.** It reads the rocket from the store when the list was visited first. On a direct visit or refresh it fetches `/config/launcher/:id/` itself, and shows "Rocket not found" for an unknown id. Late responses after leaving the page are ignored.
+- **Lifecycle.** `onMounted` triggers the first load. The filter composable clears its debounce timer when its scope is disposed.
+- **Added rockets** get a `local-<uuid>` id, so the detail page works for them too. Adding a rocket clears active filters so it is visible at the top.
+- **Theme.** Colors are theme tokens in `plugins/vuetify.ts`, no raw hex values in components. Orange is the single accent.
 
-### Submission
+## Tests
 
-1.  **Fork** this repository.
+`npm test` runs the unit tests (82 at the time of writing): the mapper (including missing fields), format helpers, validation rules, the filter logic and its reset, the add-rocket form, the store (load, failure, retry, shared in-flight request), the detail composable (cache hit, direct visit, 404, late response), the HTTP wrapper (status, network and timeout errors) and the `StateView` component (loading, error with retry, success, empty).
 
-2.  Implement your solution on a dedicated feature branch (e.g., `feat/allo-spacex`).
+## Notes on the starter
 
-3.  When complete, submit your solution via a **Pull Request (PR)** back to the main repository.
-   
-4.  Please complete the form to submit your technical test: [Click Here](https://forms.gle/YAbAQxPuJAdDYmRW7)
-
-Good luck with your assignment! Don't hesitate to contact us if you have any questions about the assignment process.
+Two fixes were needed to get a clean `npm install` and `npm run build` to pass, both in `package.json` / `tsconfig`: `@tsconfig/node22` is pinned to `22.0.1` (newer releases use a `--lib` value the pinned TypeScript 5.6 rejects), and `vue-router` is pinned to `4.5.1` (with 4.6.x, `vue-tsc` fails with `TS2306: vue-router-auto.d.ts is not a module` when used with `unplugin-vue-router` 0.10). The generated `typed-router.d.ts` and `components.d.ts` are committed and included in `tsconfig.app.json`.
