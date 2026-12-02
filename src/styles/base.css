@@ -1,0 +1,161 @@
+/*
+ * Base element styles. Vuetify 4 dropped most of its reset, so the element
+ * margins and typography defaults live here in the `app-base` layer
+ * (order declared in public/layers.css): above Vuetify core, below every
+ * Vuetify component and utility class, so `class="ma-4"` still wins.
+ */
+@layer app-base {
+  html {
+    font-family: var(--app-font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--app-header-height) + var(--app-space-4));
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: rgb(var(--v-theme-background));
+    color: rgb(var(--v-theme-on-background));
+  }
+
+  h1, h2, h3, h4, h5, h6,
+  p, blockquote, figure, dl, dd, pre {
+    margin: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--app-font-display);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ul, ol {
+    margin: 0;
+    padding: 0;
+  }
+
+  ul[role='list'], ol[role='list'] {
+    list-style: none;
+  }
+
+  img, picture, svg, video, canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--app-font-mono);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, rgb(var(--v-theme-secondary)) 28%, transparent);
+  }
+
+  :focus-visible {
+    outline: var(--app-focus-ring-width) solid var(--app-focus-ring-color);
+    outline-offset: var(--app-focus-ring-offset);
+    border-radius: var(--app-radius-xs);
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+@layer app-utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono {
+    font-family: var(--app-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-display {
+    font-family: var(--app-font-display);
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: var(--app-content-max);
+    margin-inline: auto;
+    padding-inline: var(--app-gutter);
+  }
+}
+
+/*
+ * Very narrow screens (down to 160px): smaller gutter, long words may break and
+ * button labels may wrap instead of being cut off.
+ */
+@media (max-width: 239.98px) {
+  :root {
+    --app-gutter: 10px;
+  }
+
+  @layer app-utilities {
+    body {
+      overflow-wrap: anywhere;
+    }
+
+    .v-btn:not(.v-btn--icon) {
+      max-width: 100%;
+      height: auto !important;
+      min-width: 0;
+      min-height: 36px;
+      padding-block: var(--app-space-2);
+    }
+
+    .v-btn:not(.v-btn--icon) .v-btn__content {
+      flex-shrink: 1;
+      min-width: 0;
+      white-space: normal;
+    }
+  }
+}
+
+/*
+ * Global reduced motion guard. Unlayered with !important on purpose so it
+ * overrides every layered and component transition.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

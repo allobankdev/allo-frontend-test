@@ -1,61 +1,48 @@
 // Plugins
-import Components from 'unplugin-vue-components/vite'
 import Vue from '@vitejs/plugin-vue'
+import Components from 'unplugin-vue-components/vite'
 import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
-import ViteFonts from 'unplugin-fonts/vite'
-import VueRouter from 'unplugin-vue-router/vite'
+import VueRouter from 'vue-router/vite'
 
 // Utilities
-import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
+import { defineConfig } from 'vite'
 
-// https://vitejs.dev/config/
+// https://vite.dev/config/
 export default defineConfig({
+  // Sub path deploys (GitHub Pages serves /<repo>/). Router and assets read it
+  // through import.meta.env.BASE_URL.
+  base: process.env.VITE_BASE || '/',
   plugins: [
-    VueRouter(),
+    // Must run before Vue(): file based routing from src/pages
+    VueRouter({
+      dts: 'typed-router.d.ts',
+      caseSensitive: false,
+      // The list is the landing page: bundle it with the entry so its first
+      // paint does not wait on a second chunk request (mobile LCP). Detail and
+      // 404 stay lazy.
+      importMode: filepath => (/src\/pages\/index\.vue$/.test(filepath) ? 'sync' : 'async'),
+    }),
     Vue({
       template: { transformAssetUrls },
     }),
     // https://github.com/vuetifyjs/vuetify-loader/tree/master/packages/vite-plugin#readme
     Vuetify({
       autoImport: true,
-      styles: {
-        configFile: 'src/styles/settings.scss',
-      },
     }),
-    Components(),
-    ViteFonts({
-      google: {
-        families: [ {
-          name: 'Roboto',
-          styles: 'wght@100;300;400;500;700;900',
-        }],
-      },
+    Components({
+      dts: 'components.d.ts',
     }),
   ],
-  define: { 'process.env': {} },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
-    extensions: [
-      '.js',
-      '.json',
-      '.jsx',
-      '.mjs',
-      '.ts',
-      '.tsx',
-      '.vue',
-    ],
   },
   server: {
     port: 3000,
   },
-  css: {
-    preprocessorOptions: {
-      sass: {
-        api: 'modern-compiler',
-      },
-    },
+  preview: {
+    port: 4173,
   },
 })

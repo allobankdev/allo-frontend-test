@@ -1,0 +1,240 @@
+/*
+ * Shared keyframes and tiny animation helpers. Durations and easings come
+ * from tokens.css. Reduced motion is handled globally in base.css.
+ */
+@keyframes app-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@keyframes app-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes app-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes app-pulse-ring {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, rgb(var(--v-theme-accent)) 40%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, rgb(var(--v-theme-accent)) 12%, transparent); }
+}
+
+@layer app-utilities {
+  /* Skeleton surface: apply to any block element */
+  .app-shimmer {
+    background-color: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 6%, transparent);
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, rgb(var(--v-theme-on-surface)) 6%, transparent) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: app-shimmer 1.4s var(--app-ease-standard) infinite;
+  }
+
+  .app-fade-up {
+    animation: app-fade-up var(--app-duration-slow) var(--app-ease-out) both;
+  }
+
+  .app-fade-in {
+    animation: app-fade-in var(--app-duration-base) var(--app-ease-standard) both;
+  }
+}
+
+/*
+ * Route view transitions (src/router/view-transitions.ts). Everything is
+ * scoped to html.route-transition so Vuetify's circular theme reveal, which
+ * is also a view transition, keeps its own root animation untouched.
+ */
+@keyframes app-route-out {
+  to { opacity: 0; }
+}
+
+@keyframes app-route-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+html.route-transition .app-header {
+  /* The header stays put while the page underneath swaps. */
+  view-transition-name: app-header;
+}
+
+/* Header: swap in place (its scrolled state may differ), never a double exposure. */
+html.route-transition::view-transition-old(app-header) {
+  display: none;
+}
+
+html.route-transition::view-transition-new(app-header) {
+  animation: none;
+}
+
+html.route-transition::view-transition-old(root) {
+  animation: app-route-out var(--app-duration-fast) var(--app-ease-in) both;
+}
+
+html.route-transition::view-transition-new(root) {
+  animation: app-route-in var(--app-duration-slow) var(--app-ease-out) both;
+}
+
+html.route-transition::view-transition-group(*.rocket-media),
+html.route-transition::view-transition-group(*.rocket-title) {
+  animation-duration: var(--app-duration-slow);
+  animation-timing-function: var(--app-ease-out);
+}
+
+/* Card photo (4:3) morphs into the hero photo (4:5 on wide screens): crop, never squash. */
+html.route-transition::view-transition-group(*.rocket-media) {
+  overflow: clip;
+  border-radius: var(--app-radius-lg);
+}
+
+html.route-transition::view-transition-old(*.rocket-media),
+html.route-transition::view-transition-new(*.rocket-media) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Text snapshots keep their own aspect ratio and anchor to the start edge. */
+html.route-transition::view-transition-old(*.rocket-title),
+html.route-transition::view-transition-new(*.rocket-title) {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+/* No View Transitions API: App.vue fades the incoming page in. */
+.route-fade-enter-active {
+  animation: app-fade-up var(--app-duration-base) var(--app-ease-out) both;
+}
+
+.route-fade-leave-active {
+  display: none;
+}
+
+/*
+ * Shared micro interactions for Vuetify controls (buttons, chips, menu items,
+ * switches). Layered above Vuetify components so a component's own scoped
+ * styles still win. Reduced motion: global guard in base.css.
+ */
+@layer app-utilities {
+  .v-btn,
+  .v-chip {
+    transition-property: box-shadow, transform, opacity, background-color, border-color, color;
+    transition-duration: var(--app-duration-fast);
+    transition-timing-function: var(--app-ease-standard);
+  }
+
+  /* Press: a small, quick give. */
+  .v-btn:not(.v-btn--disabled):active,
+  .v-chip--link:active {
+    transform: scale(0.97);
+    transition-duration: var(--app-duration-instant);
+  }
+
+  /* Keyboard focus: the same ring as native elements, on top of Vuetify's overlay tint. */
+  .v-btn:focus-visible,
+  .v-chip:focus-visible,
+  .v-list-item:focus-visible {
+    outline: var(--app-focus-ring-width) solid var(--app-focus-ring-color);
+    outline-offset: var(--app-focus-ring-offset);
+  }
+
+  .v-list-item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .v-selection-control__input:has(input:focus-visible) {
+    outline: var(--app-focus-ring-width) solid var(--app-focus-ring-color);
+    outline-offset: -4px;
+    border-radius: var(--app-radius-pill);
+  }
+
+  /* Outlined fields: border warms up on hover before focus takes over. */
+  .v-field--variant-outlined:not(.v-field--focused):not(.v-field--error):hover .v-field__outline {
+    --v-field-border-opacity: 0.5;
+  }
+
+  .v-field__outline__start,
+  .v-field__outline__end,
+  .v-field__outline__notch::before,
+  .v-field__outline__notch::after {
+    transition: border-color var(--app-duration-fast) var(--app-ease-standard);
+  }
+}
+
+/*
+ * Icon motion (components/app/AppIcon.vue). The keyframes use the individual
+ * translate / rotate / scale properties, so they compose with any `transform`
+ * a component already puts on its icon. The glyph plays on appear; the wrapper
+ * replays it on hover and keyboard focus of the control around it. Nothing
+ * loops. Reduced motion: global guard in base.css.
+ */
+@keyframes app-icon-nudge-left { 40% { translate: -3px 0; } 70% { translate: 1px 0; } }
+@keyframes app-icon-nudge-up { 40% { translate: 3px -3px; } 70% { translate: -1px 1px; } }
+@keyframes app-icon-drop { 40% { translate: 0 3px; } 70% { translate: 0 -1px; } }
+@keyframes app-icon-spin { from { rotate: -180deg; scale: 0.7; } }
+@keyframes app-icon-turn { 40% { rotate: 90deg; } 100% { rotate: 90deg; } }
+@keyframes app-icon-pop { 0% { scale: 0.5; } 60% { scale: 1.2; } }
+@keyframes app-icon-swing { 25% { rotate: 14deg; } 55% { rotate: -10deg; } 80% { rotate: 4deg; } }
+@keyframes app-icon-lift { 40% { translate: 0 -3px; scale: 1.08; } 70% { translate: 0 1px; } }
+@keyframes app-icon-slide { 30% { translate: 3px 0; } 65% { translate: -2px 0; } }
+@keyframes app-icon-pulse { 40% { scale: 1.22; } 70% { scale: 0.94; } }
+
+@layer app-utilities {
+  .app-icon {
+    --app-icon-motion: app-icon-pop;
+    --app-icon-time: 520ms;
+  }
+
+  .app-icon--nudge-left { --app-icon-motion: app-icon-nudge-left; }
+  .app-icon--nudge-up { --app-icon-motion: app-icon-nudge-up; }
+  .app-icon--drop { --app-icon-motion: app-icon-drop; }
+  .app-icon--spin { --app-icon-motion: app-icon-spin; }
+  .app-icon--turn { --app-icon-motion: app-icon-turn; }
+  .app-icon--swing { --app-icon-motion: app-icon-swing; }
+  .app-icon--lift { --app-icon-motion: app-icon-lift; }
+  .app-icon--slide { --app-icon-motion: app-icon-slide; }
+  .app-icon--pulse { --app-icon-motion: app-icon-pulse; }
+
+  .app-icon .v-icon__svg {
+    animation: var(--app-icon-motion) var(--app-icon-time) var(--app-ease-standard) 120ms both;
+  }
+
+  :is(a, button, [role='button'], .v-list-item, .v-field, .rocket-stat, .pill):is(:hover, :focus-visible, :focus-within) .app-icon {
+    animation: var(--app-icon-motion) var(--app-icon-time) var(--app-ease-standard);
+  }
+
+  /* Icons Vuetify draws itself: select caret, clear button, chip check. */
+  .v-autocomplete__menu-icon,
+  .v-combobox__menu-icon,
+  .v-select__menu-icon,
+  .v-field__clearable .v-icon,
+  .v-chip__filter .v-icon {
+    animation: app-icon-pop 520ms var(--app-ease-standard) both;
+  }
+
+  .v-field:hover .v-autocomplete__menu-icon,
+  .v-field:hover .v-combobox__menu-icon {
+    animation: app-icon-drop 520ms var(--app-ease-standard);
+  }
+
+  .v-field__clearable:hover .v-icon {
+    animation: app-icon-turn 520ms var(--app-ease-standard);
+  }
+}

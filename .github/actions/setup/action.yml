@@ -1,0 +1,46 @@
+name: Setup toolchain
+description: Bun (version from package.json packageManager), Node LTS for node scripts and lhci, cached frozen install.
+
+inputs:
+  container:
+    description: >-
+      'true' inside the Playwright container image, which ships Node but not
+      unzip (needed by setup-bun): Bun is installed with npm instead.
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Bun
+      if: ${{ inputs.container != 'true' }}
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version-file: package.json
+
+    - name: Setup Node
+      if: ${{ inputs.container != 'true' }}
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 24
+
+    - name: Setup Bun (container)
+      if: ${{ inputs.container == 'true' }}
+      shell: bash
+      run: |
+        version=$(node -p "require('./package.json').packageManager.split('@')[1]")
+        # Exact version from package.json packageManager, same pin as setup-bun uses.
+        npm install --global --no-audit --no-fund "bun@${version}"
+        bun --version
+
+    - name: Cache Bun install cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.bun/install/cache
+        key: bun-${{ runner.os }}-${{ inputs.container }}-${{ hashFiles('bun.lock') }}
+        restore-keys: |
+          bun-${{ runner.os }}-${{ inputs.container }}-
+
+    - name: Install dependencies
+      shell: bash
+      run: bun install --frozen-lockfile

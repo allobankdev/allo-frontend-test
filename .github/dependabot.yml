@@ -1,0 +1,41 @@
+version: 2
+
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    cooldown:
+      default-days: 7
+    groups:
+      vue-ecosystem:
+        patterns: ['vue', 'vue-*', '@vue/*', 'vuetify', 'vite-plugin-vuetify', 'vue-router', '@vueuse/*']
+      data:
+        patterns: ['@tanstack/*', 'zod', 'motion-v']
+      testing:
+        patterns: ['vitest', '@vitest/*', '@playwright/test', 'playwright*', '@axe-core/*', 'msw', '@vue/test-utils', 'happy-dom', '@lhci/*']
+      build-tooling:
+        patterns: ['vite', '@vitejs/*', 'typescript', 'vue-tsc', 'eslint*', '@eslint/*', 'typescript-eslint', 'unplugin-*', 'npm-run-all2', '@types/*', '@tsconfig/*']
+      fonts-icons:
+        patterns: ['@fontsource-variable/*', '@mdi/*']
+    ignore:
+      # typescript-eslint caps TypeScript below 6.1; bump together manually.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directories: ['/', '/.github/actions/*']
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: chore(ci)
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

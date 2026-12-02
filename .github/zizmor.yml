@@ -1,0 +1,15 @@
+# zizmor configuration: https://docs.zizmor.sh/configuration/
+rules:
+  self-repository:
+    # Local actions are referenced with `./.github/actions/*`. Every job checks
+    # out only this repository (persist-credentials: false) and never clones
+    # other code before those steps, so the workspace-state risk this audit
+    # targets does not apply. Revisit once the `$/` same-repo syntax is
+    # supported by actionlint and confirmed in GitHub's docs.
+    disable: true
+  adhoc-packages:
+    # The E2E job runs in the Playwright image, which has Node but not the
+    # unzip setup-bun needs. Bun is installed with npm at the exact version
+    # pinned in package.json packageManager, the same pin setup-bun reads.
+    ignore:
+      - action.yml:33
