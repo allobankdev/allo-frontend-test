@@ -39,6 +39,8 @@ function sameQuery (a: Record<string, unknown>, b: Record<string, unknown>): boo
   return true
 }
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
 export function useRocketFilters (options: { debounceMs?: number } = {}) {
   const route = useRoute()
   const router = useRouter()
@@ -51,11 +53,12 @@ export function useRocketFilters (options: { debounceMs?: number } = {}) {
 
   /** Query params that belong to someone else (kept on every write). */
   function foreignQuery (): LocationQueryRaw {
-    const rest: LocationQueryRaw = {}
-    for (const [key, value] of Object.entries(route.query)) {
-      if (!(FILTER_QUERY_KEYS as readonly string[]).includes(key)) rest[key] = value
-    }
-    return rest
+    // Keys come from the URL: build a fresh object from entries instead of
+    // assigning by key, so `?__proto__=` and friends cannot touch a prototype.
+    return Object.fromEntries(
+      Object.entries(route.query).filter(([key]) =>
+        !(FILTER_QUERY_KEYS as readonly string[]).includes(key) && !UNSAFE_KEYS.has(key)),
+    )
   }
 
   async function write (next: RocketFilters, mode: NavigationMode = 'push'): Promise<void> {
