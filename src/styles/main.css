@@ -1,0 +1,27 @@
+/**
+ * src/styles/main.css
+ *
+ * App-wide overrides that Vuetify's `defaults` option cannot express, kept
+ * here so no component carries styling that belongs to every screen.
+ */
+
+:root {
+  /*
+   * One height for every interactive control. Buttons are padded to it and
+   * inputs are floored at it, so the two line up instead of each following
+   * its own default.
+   */
+  --app-control-height: 38px;
+}
+
+/*
+ * Buttons are sized by padding rather than a fixed height, so the control
+ * grows with its own text instead of being boxed to a set row height.
+ * `.v-btn.app-btn` outranks Vuetify's own `.v-btn` rules without `!important`.
+ */
+.v-btn.app-btn {
+  height: auto;
+  min-height: var(--app-control-height);
+  padding-block: 6px;
+  padding-inline: 15px;
+}
