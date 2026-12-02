@@ -1,4 +1,3 @@
-/** Raw Launch Library 2 (v2.2.0) shapes. Only the API module and the mapper may use these. */
 export interface ApiRocket {
   id: number
   name?: string | null

@@ -1,17 +1,8 @@
-/**
- * plugins/vuetify.ts
- *
- * Framework documentation: https://vuetifyjs.com`
- */
-
-// Styles
 import '@mdi/font/css/materialdesignicons.css'
 import 'vuetify/styles'
 
-// Composables
 import { createVuetify } from 'vuetify'
 
-// Space-themed dark palette. Components use these tokens (color="primary"), never raw hex values.
 export const spaceDarkTheme = {
   dark: true,
   colors: {
@@ -30,7 +21,6 @@ export const spaceDarkTheme = {
   },
 }
 
-// https://vuetifyjs.com/en/introduction/why-vuetify/#feature-guides
 export default createVuetify({
   theme: {
     defaultTheme: 'spaceDark',

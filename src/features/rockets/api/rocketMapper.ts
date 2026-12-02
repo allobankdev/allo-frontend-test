@@ -15,7 +15,6 @@ function toNumberOrNull (value: string | number | null | undefined): number | nu
   return Number.isFinite(number) ? number : null
 }
 
-/** The only function that knows the API field names. */
 export function toRocket (raw: ApiRocket): Rocket {
   return {
     id: String(raw.id),

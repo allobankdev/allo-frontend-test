@@ -24,15 +24,13 @@
       </v-btn>
     </header>
 
+    
     <RocketFilterBar
-      v-if="store.status === 'success'"
       v-model:active-only="activeOnly"
-      v-model:family="family"
+      v-model:ordering="ordering"
       v-model:query="query"
-      :families="families"
       :has-active-filters="hasActiveFilters"
-      :shown="filteredRockets.length"
-      :total="store.allRockets.length"
+      :total="allRockets.length"
       @reset="resetFilters"
     />
 
@@ -59,7 +57,7 @@
         </v-btn>
       </template>
 
-      <RocketGrid :rockets="filteredRockets" />
+      <RocketGrid :rockets="allRockets" />
     </StateView>
 
     <RocketAddDialog
@@ -92,8 +90,7 @@
 
   const store = useRocketStore()
   const { allRockets } = storeToRefs(store)
-  const { query, family, activeOnly, families, filteredRockets, hasActiveFilters, resetFilters } =
-    useRocketFilter(allRockets)
+  const { query, activeOnly, ordering, hasActiveFilters, resetFilters } = useRocketFilter()
 
   const addDialogOpen = ref(false)
   const snackbar = ref(false)
@@ -106,21 +103,18 @@
     if (store.status !== 'success') {
       return 'loading'
     }
-    return filteredRockets.value.length === 0 ? 'empty' : 'success'
+    return allRockets.value.length === 0 ? 'empty' : 'success'
   })
 
   const emptyTitle = computed(() => hasActiveFilters.value ? 'No rockets match your filters' : 'No rockets yet')
   const emptyMessage = computed(() =>
-    hasActiveFilters.value ? 'Try a different name or clear the filters.' : 'Add a rocket to get started.')
+    hasActiveFilters.value ? 'Try a different search or clear the filters.' : 'Add a rocket to get started.')
 
   function onAdd (input: NewRocketInput): void {
     const rocket = store.addRocket(input)
-    // Active filters would hide the new rocket, so clear them to show it at the top of the list.
-    resetFilters()
     snackbarText.value = `${rocket.name} was added to the list`
     snackbar.value = true
   }
 
-  // Loads once. Coming back from a detail page reuses the cached list.
   onMounted(() => store.loadIfIdle())
 </script>

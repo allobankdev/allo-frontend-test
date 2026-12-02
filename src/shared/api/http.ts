@@ -3,7 +3,7 @@ import { API_BASE_URL } from '@/shared/config'
 const REQUEST_TIMEOUT_MS = 15_000
 
 export class ApiError extends Error {
-  /** HTTP status, or null when no response was received (offline, timeout). */
+
   readonly status: number | null
 
   constructor (message: string, status: number | null) {
@@ -26,25 +26,50 @@ function messageForStatus (status: number): string {
   return `The request failed (HTTP ${status}).`
 }
 
-function isTimeout (cause: unknown): boolean {
-  return cause instanceof DOMException && cause.name === 'TimeoutError'
+function withTimeout (caller?: AbortSignal): { signal: AbortSignal, dispose: () => void, timedOut: () => boolean } {
+  const controller = new AbortController()
+  let expired = false
+  const timer = setTimeout(() => {
+    expired = true
+    controller.abort()
+  }, REQUEST_TIMEOUT_MS)
+  const onCallerAbort = () => controller.abort()
+  if (caller?.aborted) {
+    controller.abort()
+  } else {
+    caller?.addEventListener('abort', onCallerAbort, { once: true })
+  }
+  return {
+    signal: controller.signal,
+    timedOut: () => expired,
+    dispose: () => {
+      clearTimeout(timer)
+      caller?.removeEventListener('abort', onCallerAbort)
+    },
+  }
 }
 
-/** The only place that calls fetch. Turns every failure into an ApiError with a message fit for the UI. */
-export async function getJson<T> (path: string): Promise<T> {
+export async function getJson<T> (path: string, signal?: AbortSignal): Promise<T> {
+  const request = withTimeout(signal)
   let response: Response
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: request.signal,
     })
   } catch (cause) {
+
+    if (signal?.aborted) {
+      throw cause
+    }
     throw new ApiError(
-      isTimeout(cause)
+      request.timedOut()
         ? 'The request took too long. Please try again.'
         : 'Could not reach the server. Check your connection and try again.',
       null,
     )
+  } finally {
+    request.dispose()
   }
 
   if (!response.ok) {

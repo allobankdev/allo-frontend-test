@@ -1,7 +1,3 @@
-/**
- * The internal rocket model. It is display-ready: the mapper applies fallbacks and formatting once,
- * so components never check for missing data themselves.
- */
 export interface Rocket {
   id: string
   name: string
@@ -15,7 +11,6 @@ export interface Rocket {
   isUserAdded: boolean
 }
 
-/** What the add-rocket form hands over. Optional fields are null when left empty. */
 export interface NewRocketInput {
   name: string
   description: string | null
@@ -26,3 +21,21 @@ export interface NewRocketInput {
 }
 
 export type LoadStatus = 'idle' | 'loading' | 'success' | 'error'
+
+export type RocketOrdering = '' | 'name' | '-name' | 'maiden_flight' | '-maiden_flight'
+
+export interface RocketFilters {
+  search: string
+  activeOnly: boolean
+  ordering: RocketOrdering
+}
+
+export const DEFAULT_FILTERS: Readonly<RocketFilters> = { search: '', activeOnly: false, ordering: '' }
+
+export const ORDERING_OPTIONS: ReadonlyArray<{ title: string, value: RocketOrdering }> = [
+  { title: 'Default order', value: '' },
+  { title: 'Name (A to Z)', value: 'name' },
+  { title: 'Name (Z to A)', value: '-name' },
+  { title: 'First flight (oldest)', value: 'maiden_flight' },
+  { title: 'First flight (newest)', value: '-maiden_flight' },
+]

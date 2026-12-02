@@ -39,9 +39,16 @@ describe('getJson', () => {
   })
 
   it('reports a timeout separately', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('timed out', 'TimeoutError')))
+    vi.useFakeTimers()
 
-    await expect(getJson('/x')).rejects.toMatchObject({ message: 'The request took too long. Please try again.' })
+    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise((_, reject) => {
+      init.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))
+    })))
+
+    const result = expect(getJson('/x')).rejects.toMatchObject({ message: 'The request took too long. Please try again.' })
+    await vi.advanceTimersByTimeAsync(15_001)
+    await result
+    vi.useRealTimers()
   })
 
   it('reports a body that is not JSON', async () => {
@@ -55,5 +62,16 @@ describe('errorMessageOf', () => {
   it('returns the ApiError message and a generic one for anything else', () => {
     expect(errorMessageOf(new ApiError('Nope.', 500))).toBe('Nope.')
     expect(errorMessageOf(new Error('secret detail'))).toBe('Something unexpected went wrong. Please try again.')
+  })
+
+  it('rethrows the abort itself when the caller cancelled, so it is not shown as a network error', async () => {
+    const controller = new AbortController()
+    const abort = new DOMException('aborted', 'AbortError')
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(async () => {
+      controller.abort()
+      throw abort
+    }))
+
+    await expect(getJson('/x', controller.signal)).rejects.toBe(abort)
   })
 })

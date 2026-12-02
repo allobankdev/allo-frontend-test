@@ -1,6 +1,5 @@
 import placeholderImage from '@/assets/rocket-placeholder.svg'
 
-/** The one place for fallback text and images. */
 export const FALLBACK = {
   name: 'Unnamed rocket',
   description: 'No description available.',

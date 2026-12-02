@@ -1,4 +1,3 @@
-// jsdom lacks ResizeObserver, which Vuetify components use.
 class ResizeObserverStub {
   observe (): void {}
   unobserve (): void {}

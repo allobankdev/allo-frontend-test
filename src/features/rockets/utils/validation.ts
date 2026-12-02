@@ -1,4 +1,3 @@
-/** Vuetify-style rules: return true when valid, otherwise the message to show. */
 type Rule = (value: string | null | undefined) => true | string
 
 const blank = (value: string | null | undefined): boolean => !value || value.trim() === ''

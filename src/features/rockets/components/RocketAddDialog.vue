@@ -92,7 +92,6 @@
   const form = ref<InstanceType<typeof VForm> | null>(null)
   const { fields, rules, reset, toInput } = useAddRocketForm()
 
-  // Start every opening with an empty, unvalidated form.
   watch(open, isOpen => {
     if (isOpen) {
       reset()

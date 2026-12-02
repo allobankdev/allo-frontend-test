@@ -1,4 +1,3 @@
-/** Id for a rocket added in the app. The prefix keeps it apart from API ids. */
 export const LOCAL_ID_PREFIX = 'local-'
 
 export function createLocalId (): string {

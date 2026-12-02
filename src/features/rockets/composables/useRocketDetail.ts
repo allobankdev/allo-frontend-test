@@ -8,17 +8,12 @@ export type DetailStatus = 'loading' | 'error' | 'not-found' | 'success'
 
 const API_ID_PATTERN = /^\d+$/
 
-/**
- * Reads the rocket from the store when it is already there (list visited first).
- * On a direct visit or refresh it fetches the single rocket itself.
- */
 export function useRocketDetail (id: MaybeRefOrGetter<string>) {
   const store = useRocketStore()
   const rocket = ref<Rocket | null>(null)
   const status = ref<DetailStatus>('loading')
   const error = ref<string | null>(null)
 
-  // Ignores answers that arrive after the id changed or the page was left.
   let requestToken = 0
 
   async function load (): Promise<void> {
@@ -26,9 +21,9 @@ export function useRocketDetail (id: MaybeRefOrGetter<string>) {
     const rocketId = toValue(id)
     error.value = null
 
-    const cached = store.findById(rocketId)
-    if (cached) {
-      rocket.value = cached
+    const userRocket = store.findUserRocket(rocketId)
+    if (userRocket) {
+      rocket.value = userRocket
       status.value = 'success'
       return
     }

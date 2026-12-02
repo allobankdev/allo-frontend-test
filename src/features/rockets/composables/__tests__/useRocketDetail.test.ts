@@ -30,7 +30,7 @@ describe('useRocketDetail', () => {
     fetchRocketById.mockReset()
   })
 
-  it('uses the rocket already in the store without calling the API', async () => {
+  it('reads a rocket added in the app from the store, since the API does not have it', async () => {
     useRocketStore().userRockets = [rocket({ id: 'local-1', name: 'Mine' })]
 
     const { detail } = mountWith('local-1')
@@ -39,6 +39,18 @@ describe('useRocketDetail', () => {
     expect(detail.status.value).toBe('success')
     expect(detail.rocket.value?.name).toBe('Mine')
     expect(fetchRocketById).not.toHaveBeenCalled()
+  })
+
+  it('calls the detail endpoint even when the same rocket is already in the loaded list', async () => {
+    useRocketStore().rockets = [rocket({ id: '164', name: 'From the list' })]
+    fetchRocketById.mockResolvedValue(rocket({ id: '164', name: 'From the detail endpoint' }))
+
+    const { detail } = mountWith('164')
+    expect(detail.status.value).toBe('loading')
+    await flushPromises()
+
+    expect(fetchRocketById).toHaveBeenCalledWith('164')
+    expect(detail.rocket.value?.name).toBe('From the detail endpoint')
   })
 
   it('fetches the rocket on a direct visit', async () => {

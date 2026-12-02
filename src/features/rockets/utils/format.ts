@@ -20,7 +20,6 @@ export function formatCost (value: number | null | undefined): string {
   return costFormatter.format(value)
 }
 
-/** Accepts an ISO date or date-time. Date-only values are read as UTC so the day never shifts. */
 export function formatDate (value: string | null | undefined): string {
   if (!value) {
     return FALLBACK.notAvailable
