@@ -5,7 +5,12 @@
  */
 
 // Composables
-import { createRouter, createWebHistory } from 'vue-router/auto'
+//
+// Imported from `vue-router` rather than `vue-router/auto`: the latter is a
+// declaration-only stub in this version of unplugin-vue-router, so
+// `vue-tsc` rejects it as "not a module" and the build's type-check step
+// fails. The routes themselves are still generated — that is `auto-routes`.
+import { createRouter, createWebHistory } from 'vue-router'
 import { routes } from 'vue-router/auto-routes'
 
 const router = createRouter({
@@ -14,7 +19,7 @@ const router = createRouter({
 })
 
 // Workaround for https://github.com/vitejs/vite/issues/11804
-router.onError((err, to) => {
+router.onError((err: Error, to: { fullPath: string }) => {
   if (err?.message?.includes?.('Failed to fetch dynamically imported module')) {
     if (!localStorage.getItem('vuetify:dynamic-reload')) {
       console.log('Reloading page to fix dynamic import error')
