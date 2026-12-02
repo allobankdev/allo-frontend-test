@@ -1,79 +1,71 @@
-# Allo Bank Frontend Technical Assignment
+# SpaceX Rockets — Neo Brutalism App
 
-In this assignment, you’re assigned to create a website that displays rockets. This website only has two screens: rocket list screen and rocket detail screen. Here are the requirements:
+Aplikasi web Vue 3 + TypeScript untuk menjelajahi daftar dan detail roket SpaceX menggunakan Launch Library 2 API (v2.2.0), dibangun dengan gaya desain **Neo Brutalism** serta dukungan **Light / Dark Mode**.
 
-### Functional Requirements
-- As a user, I want to see a list of rockets in the rocket list screen (Show each rocket image, rocket name, and rocket description)
-- As a user, I want to be able to filter the rockets in the rocket list screen
-- As a user, I want to be able to add the new rocket in the rocket list screen (the API is read-only, so the new rocket only needs to appear in the running app)
-- As a user, I want to be able to see the rocket detail by clicking a rocket in the rocket list screen (Show rocket image, rocket name, rocket description, cost per launch, country, first flight)
-- As a user, I want both screens to still display correctly when some rocket data is missing
+## Fitur Utama
 
-### API
+- **Daftar Roket (`RocketListPage`)**: Menampilkan daftar roket SpaceX dalam CSS Grid responsif (`repeat(auto-fill, minmax(300px, 1fr))`) dengan filter pencarian real-time berdasarkan nama roket (`full_name`, case-insensitive).
+- **Detail Roket (`RocketDetailPage`)**: Menampilkan informasi lengkap roket (gambar, nama, deskripsi, biaya peluncuran, negara, dan penerbangan pertama) dengan penanganan data kosong/null (`"N/A"` dan placeholder gambar).
+- **Tambah Roket Lokal (`AddRocketForm`)**: Form inline untuk menambahkan roket baru ke urutan paling atas di state lokal Pinia (`local-${Date.now()}`).
+- **UI States & Skeleton Loading**: Menampilkan 6 `RocketCardSkeleton` dengan animasi pulse saat memuat data, pesan error dengan tombol **Retry** saat gagal, dan tampilan kosong saat hasil pencarian tidak ditemukan.
+- **Dark / Light Mode**: Toggle tema di header dengan persistensi `localStorage` dan CSS variables pada `:root` serta `[data-theme="dark"]`.
+- **Aksesibilitas & Neo Brutalism**: Border tebal (`3px solid`), hard shadow tanpa blur, efek `:active` translate, serta `:focus-visible` outline tebal untuk navigasi keyboard.
 
-Use the Launch Library 2 API by The Space Devs for rocket data.
-Docs: https://thespacedevs.com/llapi
+## Tech Stack
 
-Rocket list (returns all 13 SpaceX rockets in a single request):
+- **Vue 3** (`<script setup lang="ts">`)
+- **TypeScript**
+- **Pinia** (Setup Stores: `useRocketStore`, `useThemeStore`)
+- **Vue Router** (Lazy-loaded routes)
+- **Vite**
 
-    GET https://lldev.thespacedevs.com/2.2.0/config/launcher/?manufacturer__name=SpaceX&mode=detailed&limit=20
+## Struktur Proyek
 
-Single rocket:
+```text
+src/
+├── api/
+│   └── rockets.ts                 # fetchRockets() & fetchRocketById(id)
+├── components/
+│   ├── base/
+│   │   ├── NeoButton.vue          # Tombol Neo Brutalism
+│   │   └── NeoCard.vue            # Card Neo Brutalism
+│   └── features/
+│       ├── AddRocketForm.vue      # Form tambah roket lokal
+│       ├── RocketCard.vue         # Kartu ringkasan roket
+│       └── RocketCardSkeleton.vue # Skeleton loading kartu roket
+├── pages/
+│   ├── RocketListPage.vue         # Halaman daftar & filter roket
+│   └── RocketDetailPage.vue       # Halaman detail roket
+├── plugins/
+│   └── index.ts                   # Registrasi Pinia, Vuetify, dan Router
+├── router/
+│   └── index.ts                   # Konfigurasi rute / dan /rockets/:id
+├── stores/
+│   ├── useRocketStore.ts          # State management data & filter roket
+│   └── useThemeStore.ts           # State management tema Light/Dark
+├── styles/
+│   └── neo-brutalism.css          # CSS variables & tema global
+└── types/
+    └── rocket.ts                  # Interface Rocket & RocketListResponse
+```
 
-    GET https://lldev.thespacedevs.com/2.2.0/config/launcher/:id/
+## Konfigurasi Environment
 
-`mode=detailed` is required — without it the response omits `description`
-and the other detail fields. `limit=20` is required too — the default page size
-is 10, so without it you get 10 rockets and a `next` page instead of all 13.
+Salin `.env.example` menjadi `.env` dan isi base URL API:
 
-**API version:** use `2.2.0` as shown above. The docs site now showcases
-`2.3.0`, but `2.2.0` is still live with no announced end-of-life, and the field
-names in the table below are the `2.2.0` ones. Don't migrate: `2.3.0` renames
-the endpoint to `/2.3.0/launcher_configurations/` and moves several of these
-fields (`image_url` becomes `image.image_url`, `manufacturer.country_code`
-becomes a `manufacturer.country` array). Both versions return the same 13
-rockets.
+```env
+VITE_ROCKET_API_BASE_URL=https://lldev.thespacedevs.com/2.2.0/config/launcher/
+```
 
-| Requirement      | Field                              |
-| ---------------- | ---------------------------------- |
-| rocket image     | `image_url`                        |
-| rocket name      | `full_name`                        |
-| description      | `description`                      |
-| cost per launch  | `launch_cost`                      |
-| country          | `manufacturer.country_code`        |
-| first flight     | `maiden_flight`                    |
+## Menjalankan Proyek
 
-**Rate limit:** the API allows 15 requests/hour for anonymous users. Use the
-`lldev.thespacedevs.com` host shown above during development — it serves the
-same data with a far more generous limit. The production host,
-`ll.thespacedevs.com`, will throttle you quickly.
+```bash
+# Install dependencies
+npm install
 
-Note that some rockets have missing values for `launch_cost`, `maiden_flight`,
-and `image_url`.
+# Jalankan development server
+npm run dev
 
-### Non-Functional Requirements
-- Use the Launch Library 2 API (see the API section above) for getting the rocket data
-- Implement routers
-- Implement state management
-- Implement lifecycles
-- Create components based will be + points
-- UI states (Loading, Fail/Retry, and Success)
-- Show loading when waiting response from API
-- If an error occurred, user can retry by pressing retry button
-- Show result when get response from API
-
-### Nice to have characteristics
-Responsive design
-You don’t need to worry about the detailed design, we’re not interested in your artistic prowess (for now), put your efforts on creating a readable/clean/maintainable source code.
-
-### Submission
-
-1.  **Fork** this repository.
-
-2.  Implement your solution on a dedicated feature branch (e.g., `feat/allo-spacex`).
-
-3.  When complete, submit your solution via a **Pull Request (PR)** back to the main repository.
-   
-4.  Please complete the form to submit your technical test: [Click Here](https://forms.gle/YAbAQxPuJAdDYmRW7)
-
-Good luck with your assignment! Don't hesitate to contact us if you have any questions about the assignment process.
+# Build untuk production
+npm run build
+```

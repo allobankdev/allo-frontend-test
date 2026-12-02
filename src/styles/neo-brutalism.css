@@ -1,0 +1,39 @@
+:root {
+  --neo-font-sans: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  --bg-color: #f4f3ef;
+  --text-color: #000000;
+  --card-bg: #ffffff;
+  --border-color: #000000;
+  --shadow-color: #000000;
+  --placeholder-color: #525252;
+  --skeleton-bg: #d4d4d4;
+  --neo-primary: #ffde59;
+
+  --neo-bg: var(--bg-color);
+  --neo-surface: var(--card-bg);
+  --neo-text: var(--text-color);
+  --neo-border: 3px solid var(--border-color);
+  --neo-shadow: 6px 6px 0 var(--shadow-color);
+  --neo-shadow-sm: 4px 4px 0 var(--shadow-color);
+}
+
+[data-theme='dark'] {
+  --bg-color: #121212;
+  --text-color: #f5f5f5;
+  --card-bg: #1e1e1e;
+  --border-color: #ffffff;
+  --shadow-color: #d4d4d4;
+  --placeholder-color: #a3a3a3;
+  --skeleton-bg: #3a3a3a;
+}
+
+html,
+body,
+#app,
+.v-application {
+  font-family: var(--neo-font-sans);
+  background-color: var(--bg-color) !important;
+  color: var(--text-color) !important;
+  margin: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
