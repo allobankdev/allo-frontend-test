@@ -8,17 +8,16 @@
  */
 
 // Composables
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 import { routes } from 'vue-router/auto-routes'
 import { APP_TITLE } from '@/config'
+import { scrollPositionFor } from './scroll'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
-  // Back/forward returns to where the user was (e.g. the same spot in the
-  // rocket grid); new pages start at the top.
-  scrollBehavior (_to, _from, savedPosition) {
-    return savedPosition ?? { top: 0 }
+  scrollBehavior (_to, from, savedPosition) {
+    return scrollPositionFor(from === START_LOCATION, savedPosition)
   },
 })
 

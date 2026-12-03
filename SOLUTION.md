@@ -56,7 +56,7 @@ npm run build      # type-check + production bundle
 | Missing data | Nulls are handled once in the mapper and in the formatters ("Not available", "Unknown", "No description available."). A missing, broken or stalled image shows a placeholder of the same size. |
 | Loading / Fail + Retry / Success | Skeleton cards or a spinner while loading, an error panel with **Retry** on both screens, and an empty state when a filter matches nothing. An unknown id shows "Rocket not found" instead of a retry. |
 | Responsive | 1 / 2 / 3 / 4 columns by breakpoint. The detail page stacks on mobile, and the add dialog is full screen on small screens. |
-| Scrolling | The page header (title, rocket count, Filter and Add rocket buttons) sticks to the top of the screen while scrolling. A round amber arrow button (no text; named "Go to top of page" for screen readers) appears at the bottom right once the page is scrolled down 300px, and scrolls smoothly back to the top. |
+| Scrolling | The page header (title, rocket count, Filter and Add rocket buttons) sticks to the top of the screen while scrolling. A round amber arrow button (no text; named "Go to top of page" for screen readers) appears at the bottom right once the page is scrolled down 300px, and scrolls smoothly back to the top. Opening or reloading a page always starts at the top; Back returns to the same spot in the grid. |
 
 ## Architecture
 
@@ -112,7 +112,7 @@ props, emit events and never call the API.
 
 ## Tests
 
-`npm run test` runs 64 tests (Vitest + Vue Test Utils):
+`npm run test` runs 67 tests (Vitest + Vue Test Utils):
 - `rocketMapper`: null handling, cost parsing, local rocket creation
 - `format`: currency, dates, countries, fallbacks
 - `rocketStatus` and `detectRocketType`: status rules and rocket type detection
@@ -123,6 +123,7 @@ props, emit events and never call the API.
 - `RocketCard`: a chip for every status, the flag and cost next to it, and a missing country or cost
 - `RocketDetail`: renders all fields, and never shows `null` / `NaN` / `Invalid Date`
 - `ScrollToTopButton`: hidden at the top, shown after scrolling down, scrolls to the top, removes its scroll listener
+- `router/scroll`: the first load or a reload starts at the top, Back/Forward keeps the saved spot
 
 ## Known limits
 - Added rockets disappear on page reload (by design; the API is read-only).
