@@ -1,4 +1,23 @@
 <template>
+  <!-- Filter sidebar: open beside the grid on desktop; on mobile it slides
+       over the page (Vuetify switches it to "temporary" by itself). -->
+  <v-navigation-drawer
+    v-model="filterOpen"
+    aria-label="Filter rockets"
+    width="300"
+  >
+    <RocketFilterSidebar
+      v-model:cost-range="store.filters.costRange"
+      v-model:countries="store.filters.countries"
+      v-model:rocket-types="store.filters.rocketTypes"
+      v-model:year-from="store.filters.yearFrom"
+      v-model:year-to="store.filters.yearTo"
+      :active-count="store.sidebarFilterCount"
+      :country-codes="store.countryCodes"
+      @reset="store.resetSidebarFilters()"
+    />
+  </v-navigation-drawer>
+
   <v-container class="py-6">
     <header class="d-flex flex-wrap align-center ga-4 mb-4">
       <div class="flex-grow-1">
@@ -12,6 +31,21 @@
           Showing {{ store.filteredRockets.length }} of {{ store.rockets.length }} rockets
         </p>
       </div>
+      <v-badge
+        :content="store.sidebarFilterCount"
+        :model-value="store.sidebarFilterCount > 0"
+        color="error"
+      >
+        <v-btn
+          :aria-expanded="!!filterOpen"
+          color="primary"
+          prepend-icon="mdi-filter-variant"
+          variant="outlined"
+          @click="filterOpen = !filterOpen"
+        >
+          Filter
+        </v-btn>
+      </v-badge>
       <v-btn
         :disabled="store.listStatus !== 'success'"
         color="primary"
@@ -24,9 +58,9 @@
     </header>
 
     <RocketFilterBar
-      v-model:active-only="store.filters.activeOnly"
       v-model:search="store.filters.search"
       v-model:sort="store.filters.sort"
+      v-model:status="store.filters.status"
       class="mb-4"
     />
 
@@ -49,7 +83,8 @@
       >
         <template #actions>
           <v-btn
-            variant="tonal"
+            color="primary"
+            variant="flat"
             @click="store.resetFilters()"
           >
             Clear filters
@@ -84,6 +119,7 @@
   import EmptyState from '@/components/common/EmptyState.vue'
   import ErrorState from '@/components/common/ErrorState.vue'
   import RocketFilterBar from '@/components/rocket/RocketFilterBar.vue'
+  import RocketFilterSidebar from '@/components/rocket/RocketFilterSidebar.vue'
   import RocketList from '@/components/rocket/RocketList.vue'
   import RocketListSkeleton from '@/components/rocket/RocketListSkeleton.vue'
   import type { NewRocketInput } from '@/types/rocket'
@@ -93,6 +129,8 @@
   const router = useRouter()
 
   const addDialogOpen = ref(false)
+  // null lets Vuetify decide: open on desktop, closed on mobile.
+  const filterOpen = ref<boolean | null>(null)
   const snackbar = reactive({ show: false, text: '' })
 
   let controller: AbortController | null = null

@@ -8,8 +8,9 @@
       v-for="n in count"
       :key="n"
       cols="12"
-      lg="3"
-      md="4"
+      lg="4"
+      md="6"
+      xxl="3"
       sm="6"
     >
       <v-skeleton-loader type="image, article" />

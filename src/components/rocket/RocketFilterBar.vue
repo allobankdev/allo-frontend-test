@@ -21,9 +21,8 @@
     </v-col>
 
     <v-col
-      cols="7"
+      cols="6"
       md="3"
-      sm="4"
     >
       <v-select
         v-model="sort"
@@ -36,17 +35,19 @@
     </v-col>
 
     <v-col
-      cols="5"
+      cols="6"
       md="3"
-      sm="4"
     >
-      <v-switch
-        v-model="activeOnly"
-        color="primary"
+      <v-select
+        v-model="status"
+        :items="ROCKET_STATUS_OPTIONS"
         density="comfortable"
         hide-details
-        label="Active only"
-        inset
+        label="Status"
+        placeholder="All statuses"
+        variant="outlined"
+        clearable
+        persistent-placeholder
       />
     </v-col>
   </v-row>
@@ -54,18 +55,20 @@
 
 <script setup lang="ts">
   import { onBeforeUnmount, ref, watch } from 'vue'
-  import type { RocketSort } from '@/types/rocket'
+  import { ROCKET_STATUS_OPTIONS } from '@/utils/rocketStatus'
+  import type { RocketSort, RocketStatus } from '@/types/rocket'
 
   const SEARCH_DEBOUNCE_MS = 300
 
   const search = defineModel<string>('search', { required: true })
-  const activeOnly = defineModel<boolean>('activeOnly', { required: true })
+  const status = defineModel<RocketStatus | null>('status', { required: true })
   const sort = defineModel<RocketSort>('sort', { required: true })
 
   const sortOptions: { title: string, value: RocketSort }[] = [
     { title: 'Default', value: 'default' },
     { title: 'Name (A–Z)', value: 'name' },
     { title: 'First flight (oldest)', value: 'firstFlight' },
+    { title: 'First flight (newest)', value: 'firstFlightDesc' },
   ]
 
   // Typing updates `searchInput` right away; the store only gets the value

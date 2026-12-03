@@ -31,12 +31,20 @@
             Added locally
           </v-chip>
           <v-chip
-            v-else-if="rocket.active !== null"
-            :color="rocket.active ? 'success' : undefined"
+            v-else
+            :color="STATUS_COLORS[status]"
             size="small"
             label
           >
-            {{ rocket.active ? 'Active' : 'Retired' }}
+            {{ statusLabel(status) }}
+          </v-chip>
+          <v-chip
+            v-if="rocket.rocketType"
+            prepend-icon="mdi-rocket-outline"
+            size="small"
+            label
+          >
+            {{ rocket.rocketType }}
           </v-chip>
         </div>
 
@@ -60,6 +68,11 @@
               :subtitle="fact.label"
             >
               <v-list-item-title :class="{ 'text-medium-emphasis': fact.missing }">
+                <CountryFlag
+                  v-if="fact.flagCode"
+                  :code="fact.flagCode"
+                  class="mr-2"
+                />
                 {{ fact.value }}
               </v-list-item-title>
             </v-list-item>
@@ -72,13 +85,32 @@
 
 <script setup lang="ts">
   import { computed } from 'vue'
+  import CountryFlag from '@/components/common/CountryFlag.vue'
   import RocketImage from '@/components/common/RocketImage.vue'
   import { formatCountry, formatCurrency, formatDate } from '@/utils/format'
-  import type { Rocket } from '@/types/rocket'
+  import { getRocketStatus, statusLabel } from '@/utils/rocketStatus'
+  import type { Rocket, RocketStatus } from '@/types/rocket'
+
+  const STATUS_COLORS: Record<RocketStatus, string | undefined> = {
+    active: 'success',
+    inactive: 'info',
+    retired: undefined,
+  }
+
+  interface Fact {
+    label: string
+    icon: string
+    value: string
+    missing: boolean
+    /** Shows a flag before the value. */
+    flagCode?: string | null
+  }
 
   const props = defineProps<{ rocket: Rocket }>()
 
-  const facts = computed(() => [
+  const status = computed(() => getRocketStatus(props.rocket))
+
+  const facts = computed<Fact[]>(() => [
     {
       label: 'Cost per launch',
       icon: 'mdi-cash',
@@ -90,6 +122,7 @@
       icon: 'mdi-earth',
       value: formatCountry(props.rocket.countryCode),
       missing: props.rocket.countryCode == null,
+      flagCode: props.rocket.countryCode,
     },
     {
       label: 'First flight',

@@ -50,8 +50,8 @@ npm run build      # type-check + production bundle
 | Requirement | How it is done |
 | --- | --- |
 | Rocket list (image, name, description) | Card grid. Descriptions are cut to 3 lines. |
-| Filter | Search on name and description (debounced, kept in the URL as `?q=`), an "Active only" switch and sorting. All on the client, so filtering makes no API calls. |
-| Add a rocket | Dialog with validation. The rocket is added to the top of the store's list with an id like `local-<uuid>`, so it can never clash with an API id. It works with filters and has its own detail page. |
+| Filter | Search on name and description (debounced, kept in the URL as `?q=`), a Status select (Active / Inactive / Retired) and sorting (name, first flight oldest or newest). A **Filter sidebar** (left; slides over the page on mobile) adds country checkboxes with flags, a first-flight year range, a cost range slider ($0M–$9,999M) and rocket type checkboxes (Falcon / Starship / Super Heavy). Every change updates the grid at once. All filtering runs on the client, so it makes no API calls. |
+| Add a rocket | Dialog with validation, a country select with flags and a rocket type select. The rocket is added to the top of the store's list with an id like `local-<uuid>`, so it can never clash with an API id. It works with filters and has its own detail page. |
 | Rocket detail | `/rockets/:id` shows the image, name, description, cost per launch, country and first flight. Rockets already in the list open with no request. A direct visit or refresh fetches the single rocket. |
 | Missing data | Nulls are handled once in the mapper and in the formatters ("Not available", "Unknown", "No description available."). A missing, broken or stalled image shows a placeholder of the same size. |
 | Loading / Fail + Retry / Success | Skeleton cards or a spinner while loading, an error panel with **Retry** on both screens, and an empty state when a filter matches nothing. An unknown id shows "Rocket not found" instead of a retry. |
@@ -87,25 +87,36 @@ props, emit events and never call the API.
 - `RocketFilterBar` and `RocketImage` clear their timers in `onBeforeUnmount`.
 
 ### Decisions
+- **Status.** The API only has `active`, so the app derives three statuses:
+  **Active** = active and has flown, **Inactive** = active but not flown yet
+  (e.g. Starship, Super Heavy Prototype) or unknown (rockets added in the
+  app), **Retired** = no longer active.
+- **Rocket type** comes from the name first, then the API's `family`, because
+  the API puts "Super Heavy Prototype" in the Starship family.
+- **Year and cost filters**, once narrowed, keep only rockets whose value is
+  known; at their defaults they keep every rocket.
+- **Flags** are SVGs from `flag-icons`, bundled with the app, because Windows
+  does not draw flag emoji.
 - **Filtering on the client.** All 13 rockets come in one request, and the API
   allows few requests per hour.
 - **Local rockets are kept in memory only**, as the assignment says. After a full
   reload their detail URL shows "Rocket not found".
 - **`launch_cost` is parsed** from the API's numeric string into a number, so
   it can be formatted as currency (`$52M`).
-- **Country** is shown as name + code, e.g. "United States (USA)", using
-  `Intl.DisplayNames`.
+- **Country** is shown as flag + name + code, e.g. "United States (USA)", from
+  the country list in `src/constants/countries.ts`.
 - **Images** time out after 15 s and fall back to the placeholder, so a stalled
   image host never leaves a spinner running forever.
 
 ## Tests
 
-`npm run test` runs 40 tests (Vitest + Vue Test Utils):
+`npm run test` runs 51 tests (Vitest + Vue Test Utils):
 - `rocketMapper`: null handling, cost parsing, local rocket creation
 - `format`: currency, dates, countries, fallbacks
+- `rocketStatus` and `detectRocketType`: status rules and rocket type detection
 - `image`: optional image proxy URL building
 - `http`: URL building and error mapping (404, 429, 5xx, network, abort)
-- `rockets` store: filtering and sorting, fetch status changes, retry, abort,
+- `rockets` store: search, status, country, year, cost and type filters, sorting both ways, fetch status changes, retry, abort,
   adding rockets, detail look-up order (list → cache → API, local ids)
 - `RocketDetail`: renders all fields, and never shows `null` / `NaN` / `Invalid Date`
 

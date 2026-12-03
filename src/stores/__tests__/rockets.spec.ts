@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { applyFilters, useRocketsStore } from '@/stores/rockets'
+import { applyFilters, countSidebarFilters, createDefaultFilters, useRocketsStore } from '@/stores/rockets'
 import { ApiError } from '@/api/http'
 import { getRocketById, getRockets } from '@/api/rockets'
-import type { Rocket } from '@/types/rocket'
+import type { Rocket, RocketFilters } from '@/types/rocket'
 
 vi.mock('@/api/rockets', () => ({
   getRockets: vi.fn(),
@@ -23,14 +23,16 @@ function makeRocket (overrides: Partial<Rocket>): Rocket {
     countryCode: 'USA',
     firstFlight: null,
     active: true,
+    rocketType: null,
     isLocal: false,
     ...overrides,
   }
 }
 
-const falcon1 = makeRocket({ id: '133', name: 'Falcon 1', firstFlight: '2006-03-24', active: false })
-const falcon9 = makeRocket({ id: '164', name: 'Falcon 9 Block 5', firstFlight: '2018-05-11', description: 'Reusable' })
-const starship = makeRocket({ id: '528', name: 'Starship', description: 'Fully reusable super heavy-lift' })
+const falcon1 = makeRocket({ id: '133', name: 'Falcon 1', firstFlight: '2006-03-24', active: false, launchCost: 7_000_000, rocketType: 'Falcon' })
+const falcon9 = makeRocket({ id: '164', name: 'Falcon 9 Block 5', firstFlight: '2018-05-11', description: 'Reusable', launchCost: 52_000_000, rocketType: 'Falcon' })
+const starship = makeRocket({ id: '528', name: 'Starship', description: 'Fully reusable super heavy-lift', rocketType: 'Starship' })
+const garuda = makeRocket({ id: 'local-1', name: 'Garuda', countryCode: 'IDN', active: null, isLocal: true })
 
 const newRocket = {
   name: 'Garuda',
@@ -39,6 +41,7 @@ const newRocket = {
   launchCost: null,
   countryCode: 'IDN',
   firstFlight: null,
+  rocketType: null,
 }
 
 beforeEach(() => {
@@ -48,24 +51,54 @@ beforeEach(() => {
 
 describe('applyFilters', () => {
   const all = [starship, falcon9, falcon1]
+  const withFilters = (overrides: Partial<RocketFilters>): RocketFilters => ({ ...createDefaultFilters(), ...overrides })
 
   it('searches name and description, ignoring case', () => {
-    expect(applyFilters(all, { search: 'FALCON', activeOnly: false, sort: 'default' })).toEqual([falcon9, falcon1])
-    expect(applyFilters(all, { search: 'heavy-lift', activeOnly: false, sort: 'default' })).toEqual([starship])
+    expect(applyFilters(all, withFilters({ search: 'FALCON' }))).toEqual([falcon9, falcon1])
+    expect(applyFilters(all, withFilters({ search: 'heavy-lift' }))).toEqual([starship])
   })
 
-  it('hides retired rockets when activeOnly is on', () => {
-    expect(applyFilters(all, { search: '', activeOnly: true, sort: 'default' })).toEqual([starship, falcon9])
+  it('filters by status', () => {
+    expect(applyFilters(all, withFilters({ status: 'active' }))).toEqual([falcon9])
+    expect(applyFilters(all, withFilters({ status: 'inactive' }))).toEqual([starship])
+    expect(applyFilters(all, withFilters({ status: 'retired' }))).toEqual([falcon1])
   })
 
-  it('sorts by first flight with unknown dates last', () => {
-    expect(applyFilters(all, { search: '', activeOnly: false, sort: 'firstFlight' }).map(r => r.id))
-      .toEqual(['133', '164', '528'])
+  it('filters by country', () => {
+    expect(applyFilters([...all, garuda], withFilters({ countries: ['IDN'] }))).toEqual([garuda])
+    expect(applyFilters([...all, garuda], withFilters({ countries: ['IDN', 'USA'] }))).toHaveLength(4)
+  })
+
+  it('filters by rocket type', () => {
+    expect(applyFilters(all, withFilters({ rocketTypes: ['Starship'] }))).toEqual([starship])
+    expect(applyFilters(all, withFilters({ rocketTypes: ['Super Heavy'] }))).toEqual([])
+  })
+
+  it('filters by first-flight year, leaving out unknown years', () => {
+    expect(applyFilters(all, withFilters({ yearFrom: 2010 }))).toEqual([falcon9])
+    expect(applyFilters(all, withFilters({ yearTo: 2010 }))).toEqual([falcon1])
+    expect(applyFilters(all, withFilters({ yearFrom: 2006, yearTo: 2018 }))).toEqual([falcon9, falcon1])
+  })
+
+  it('filters by cost in millions, leaving out unknown costs only when narrowed', () => {
+    expect(applyFilters(all, withFilters({ costRange: [0, 9999] }))).toHaveLength(3)
+    expect(applyFilters(all, withFilters({ costRange: [10, 60] }))).toEqual([falcon9])
+    expect(applyFilters(all, withFilters({ costRange: [0, 10] }))).toEqual([falcon1])
+  })
+
+  it('counts the sidebar filters that are set', () => {
+    expect(countSidebarFilters(createDefaultFilters())).toBe(0)
+    expect(countSidebarFilters(withFilters({ countries: ['USA'], yearTo: 2020, costRange: [5, 9999] }))).toBe(3)
+  })
+
+  it('sorts by first flight both ways with unknown dates last', () => {
+    expect(applyFilters(all, withFilters({ sort: 'firstFlight' })).map(r => r.id)).toEqual(['133', '164', '528'])
+    expect(applyFilters(all, withFilters({ sort: 'firstFlightDesc' })).map(r => r.id)).toEqual(['164', '133', '528'])
   })
 
   it('does not change the input array', () => {
     const input = [...all]
-    applyFilters(input, { search: '', activeOnly: false, sort: 'name' })
+    applyFilters(input, withFilters({ sort: 'name' }))
     expect(input).toEqual(all)
   })
 })
@@ -127,7 +160,8 @@ describe('useRocketsStore', () => {
   it('resets filters', () => {
     const store = useRocketsStore()
     store.filters.search = 'x'
-    store.filters.activeOnly = true
+    store.filters.status = 'active'
+    store.filters.countries = ['USA']
     expect(store.hasActiveFilters).toBe(true)
     store.resetFilters()
     expect(store.hasActiveFilters).toBe(false)

@@ -6,7 +6,7 @@
  * missing data: empty strings and `undefined` become `null`.
  */
 
-import type { LauncherConfigDto, NewRocketInput, Rocket } from '@/types/rocket'
+import type { LauncherConfigDto, NewRocketInput, Rocket, RocketType } from '@/types/rocket'
 import { LOCAL_ROCKET_ID_PREFIX } from '@/config'
 
 /** Trimmed string, or null for null / undefined / blank. */
@@ -25,6 +25,20 @@ export function parseCost (value: string | number | null | undefined): number | 
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
 }
 
+/**
+ * The rocket's type from its name, then its family. The name goes first
+ * because the API puts "Super Heavy Prototype" in the Starship family.
+ */
+export function detectRocketType (name: string | null, family?: string | null): RocketType | null {
+  for (const text of [name, family]) {
+    const value = text?.toLowerCase() ?? ''
+    if (value.includes('super heavy')) return 'Super Heavy'
+    if (value.includes('starship')) return 'Starship'
+    if (value.includes('falcon')) return 'Falcon'
+  }
+  return null
+}
+
 export function toRocket (dto: LauncherConfigDto): Rocket {
   return {
     id: String(dto.id),
@@ -35,6 +49,7 @@ export function toRocket (dto: LauncherConfigDto): Rocket {
     countryCode: cleanString(dto.manufacturer?.country_code),
     firstFlight: cleanString(dto.maiden_flight),
     active: dto.active ?? null,
+    rocketType: detectRocketType(cleanString(dto.full_name) ?? dto.name, dto.family),
     isLocal: false,
   }
 }
@@ -57,6 +72,7 @@ export function createLocalRocket (input: NewRocketInput, id: string = generateI
     countryCode: cleanString(input.countryCode)?.toUpperCase() ?? null,
     firstFlight: cleanString(input.firstFlight),
     active: null,
+    rocketType: input.rocketType,
     isLocal: true,
   }
 }

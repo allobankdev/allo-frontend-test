@@ -69,22 +69,67 @@
               cols="12"
               sm="6"
             >
-              <v-text-field
+              <v-select
                 v-model="form.countryCode"
-                :rules="[rules.countryCode]"
-                hint="2 or 3 letters, e.g. USA"
-                label="Country code"
-                maxlength="3"
+                :items="COUNTRIES"
+                item-title="code"
+                item-value="code"
+                label="Country"
+                placeholder="Select a country"
+                variant="outlined"
+                clearable
+              >
+                <template #selection="{ item }">
+                  <CountryFlag
+                    :code="item.raw.code"
+                    class="mr-2"
+                  />
+                  {{ item.raw.code }}
+                </template>
+                <template #item="{ item, props: itemProps }">
+                  <v-list-item
+                    v-bind="itemProps"
+                    :subtitle="item.raw.name"
+                    :title="item.raw.code"
+                  >
+                    <template #prepend>
+                      <CountryFlag
+                        :code="item.raw.code"
+                        :width="24"
+                        class="mr-3"
+                      />
+                    </template>
+                  </v-list-item>
+                </template>
+              </v-select>
+            </v-col>
+          </v-row>
+          <v-row dense>
+            <v-col
+              cols="12"
+              sm="6"
+            >
+              <v-text-field
+                v-model="form.firstFlight"
+                label="First flight"
+                type="date"
                 variant="outlined"
               />
             </v-col>
+            <v-col
+              cols="12"
+              sm="6"
+            >
+              <v-select
+                v-model="form.rocketType"
+                :items="ROCKET_TYPES"
+                label="Rocket type"
+                placeholder="Select a type"
+                variant="outlined"
+                clearable
+              />
+            </v-col>
           </v-row>
-          <v-text-field
-            v-model="form.firstFlight"
-            label="First flight"
-            type="date"
-            variant="outlined"
-          />
         </v-form>
       </v-card-text>
 
@@ -112,7 +157,10 @@
 <script setup lang="ts">
   import { reactive, ref, watch } from 'vue'
   import { useDisplay } from 'vuetify'
-  import type { NewRocketInput } from '@/types/rocket'
+  import CountryFlag from '@/components/common/CountryFlag.vue'
+  import { COUNTRIES } from '@/constants/countries'
+  import { ROCKET_TYPES } from '@/types/rocket'
+  import type { NewRocketInput, RocketType } from '@/types/rocket'
 
   type FormValue = string | number | null | undefined
 
@@ -121,7 +169,8 @@
     description: string
     imageUrl: string
     launchCost: string | number
-    countryCode: string
+    countryCode: string | null
+    rocketType: RocketType | null
     firstFlight: string
   }
 
@@ -137,7 +186,8 @@
     description: '',
     imageUrl: '',
     launchCost: '',
-    countryCode: '',
+    countryCode: null,
+    rocketType: null,
     firstFlight: '',
   })
   const form = reactive<RocketForm>(emptyForm())
@@ -160,8 +210,6 @@
     },
     nonNegativeNumber: (value: FormValue) =>
       isBlank(value) || (Number.isFinite(Number(value)) && Number(value) >= 0) || 'Enter a number of 0 or more.',
-    countryCode: (value: FormValue) =>
-      isBlank(value) || /^[a-z]{2,3}$/i.test(String(value).trim()) || 'Use 2 or 3 letters.',
   }
 
   const orNull = (value: FormValue): string | null => (isBlank(value) ? null : String(value).trim())
@@ -180,7 +228,8 @@
       description: orNull(form.description),
       imageUrl: orNull(form.imageUrl),
       launchCost: isBlank(form.launchCost) ? null : Number(form.launchCost),
-      countryCode: orNull(form.countryCode)?.toUpperCase() ?? null,
+      countryCode: form.countryCode,
+      rocketType: form.rocketType,
       firstFlight: orNull(form.firstFlight),
     })
     open.value = false

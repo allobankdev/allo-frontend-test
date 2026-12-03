@@ -26,6 +26,7 @@ describe('RocketDetail', () => {
       countryCode: 'USA',
       firstFlight: '2018-05-11',
       active: true,
+      rocketType: 'Falcon',
       isLocal: false,
     })
 
@@ -35,6 +36,8 @@ describe('RocketDetail', () => {
     expect(text).toContain('$52M')
     expect(text).toContain('United States (USA)')
     expect(text).toContain('11 May 2018')
+    expect(text).toContain('Falcon')
+    expect(wrapper.find('img.country-flag').exists()).toBe(true)
   })
 
   it('shows readable fallbacks when data is missing', () => {
@@ -47,6 +50,7 @@ describe('RocketDetail', () => {
       countryCode: null,
       firstFlight: null,
       active: null,
+      rocketType: null,
       isLocal: true,
     })
 

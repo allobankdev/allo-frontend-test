@@ -26,7 +26,7 @@
           Local
         </v-chip>
         <v-chip
-          v-else-if="rocket.active"
+          v-else-if="getRocketStatus(rocket) === 'active'"
           color="success"
           density="comfortable"
           size="x-small"
@@ -50,6 +50,7 @@
   import { computed } from 'vue'
   import RocketImage from '@/components/common/RocketImage.vue'
   import { yearOf } from '@/utils/format'
+  import { getRocketStatus } from '@/utils/rocketStatus'
   import type { Rocket } from '@/types/rocket'
 
   const props = defineProps<{ rocket: Rocket }>()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanString, createLocalRocket, isLocalRocketId, parseCost, toRocket } from '@/utils/rocketMapper'
+import { cleanString, createLocalRocket, detectRocketType, isLocalRocketId, parseCost, toRocket } from '@/utils/rocketMapper'
 import type { LauncherConfigDto } from '@/types/rocket'
 
 const baseDto: LauncherConfigDto = {
@@ -48,6 +48,7 @@ describe('toRocket', () => {
       countryCode: 'USA',
       firstFlight: '2018-05-11',
       active: true,
+      rocketType: 'Falcon',
       isLocal: false,
     })
   })
@@ -81,8 +82,9 @@ describe('createLocalRocket', () => {
       description: ' ',
       imageUrl: null,
       launchCost: 1000,
-      countryCode: 'idn',
+      countryCode: 'IDN',
       firstFlight: null,
+      rocketType: 'Starship',
     }, 'abc')
 
     expect(rocket).toMatchObject({
@@ -91,9 +93,25 @@ describe('createLocalRocket', () => {
       description: null,
       launchCost: 1000,
       countryCode: 'IDN',
+      rocketType: 'Starship',
       isLocal: true,
     })
     expect(isLocalRocketId(rocket.id)).toBe(true)
     expect(isLocalRocketId('164')).toBe(false)
+  })
+})
+
+describe('detectRocketType', () => {
+  it('reads the type from the name before the family', () => {
+    expect(detectRocketType('Falcon 9 Block 5', 'Falcon')).toBe('Falcon')
+    expect(detectRocketType('Starship V3', 'Starship')).toBe('Starship')
+    // The API puts Super Heavy in the Starship family.
+    expect(detectRocketType('Super Heavy Prototype', 'Starship')).toBe('Super Heavy')
+  })
+
+  it('falls back to the family, then null', () => {
+    expect(detectRocketType('Block 5', 'Falcon')).toBe('Falcon')
+    expect(detectRocketType('Electron', 'Electron')).toBeNull()
+    expect(detectRocketType(null, null)).toBeNull()
   })
 })

@@ -13,36 +13,92 @@ import { defineStore } from 'pinia'
 import { getRocketById, getRockets } from '@/api/rockets'
 import { ApiError, toErrorMessage } from '@/api/http'
 import { createLocalRocket, isLocalRocketId } from '@/utils/rocketMapper'
+import { getRocketStatus } from '@/utils/rocketStatus'
+import { yearOf } from '@/utils/format'
+import { COST_RANGE_MAX, COST_RANGE_MIN } from '@/types/rocket'
 import type { NewRocketInput, RequestStatus, Rocket, RocketFilters } from '@/types/rocket'
 
-const DEFAULT_FILTERS: RocketFilters = { search: '', activeOnly: false, sort: 'default' }
+const MILLION = 1_000_000
+
+/** A new object each time, so no two filter states share an array. */
+export function createDefaultFilters (): RocketFilters {
+  return {
+    search: '',
+    status: null,
+    sort: 'default',
+    countries: [],
+    yearFrom: null,
+    yearTo: null,
+    costRange: [COST_RANGE_MIN, COST_RANGE_MAX],
+    rocketTypes: [],
+  }
+}
 
 function isAbort (error: unknown): boolean {
   return error instanceof ApiError && error.kind === 'aborted'
 }
 
+function isFullCostRange ([min, max]: [number, number]): boolean {
+  return min <= COST_RANGE_MIN && max >= COST_RANGE_MAX
+}
+
+/** How many sidebar filters (country, year, cost, type) are set. */
+export function countSidebarFilters (filters: RocketFilters): number {
+  return [
+    filters.countries.length > 0,
+    filters.yearFrom != null || filters.yearTo != null,
+    !isFullCostRange(filters.costRange),
+    filters.rocketTypes.length > 0,
+  ].filter(Boolean).length
+}
+
+function matchesFilters (rocket: Rocket, filters: RocketFilters, query: string): boolean {
+  if (query && !rocket.name.toLowerCase().includes(query) &&
+    !(rocket.description?.toLowerCase().includes(query) ?? false)) return false
+
+  if (filters.status && getRocketStatus(rocket) !== filters.status) return false
+
+  if (filters.countries.length && !(rocket.countryCode && filters.countries.includes(rocket.countryCode))) return false
+
+  if (filters.rocketTypes.length && !(rocket.rocketType && filters.rocketTypes.includes(rocket.rocketType))) return false
+
+  // A year bound only keeps rockets whose first-flight year is known and inside it.
+  if (filters.yearFrom != null || filters.yearTo != null) {
+    const year = yearOf(rocket.firstFlight)
+    if (year == null) return false
+    if (filters.yearFrom != null && year < filters.yearFrom) return false
+    if (filters.yearTo != null && year > filters.yearTo) return false
+  }
+
+  // A narrowed cost range only keeps rockets whose cost is known and inside it.
+  if (!isFullCostRange(filters.costRange)) {
+    if (rocket.launchCost == null) return false
+    const [min, max] = filters.costRange
+    if (rocket.launchCost < min * MILLION || rocket.launchCost > max * MILLION) return false
+  }
+
+  return true
+}
+
+/** Compares first flights; rockets without one always go last. */
+function byFirstFlight (direction: 1 | -1) {
+  return (a: Rocket, b: Rocket) => {
+    if (a.firstFlight === b.firstFlight) return 0
+    if (!a.firstFlight) return 1
+    if (!b.firstFlight) return -1
+    return a.firstFlight.localeCompare(b.firstFlight) * direction
+  }
+}
+
 /** Pure filter + sort, exported so it can be tested on its own. */
 export function applyFilters (rockets: Rocket[], filters: RocketFilters): Rocket[] {
   const query = filters.search.trim().toLowerCase()
+  const result = rockets.filter(rocket => matchesFilters(rocket, filters, query))
 
-  const result = rockets.filter(rocket => {
-    if (filters.activeOnly && rocket.active === false) return false
-    if (!query) return true
-    return rocket.name.toLowerCase().includes(query) ||
-      (rocket.description?.toLowerCase().includes(query) ?? false)
-  })
+  if (filters.sort === 'name') result.sort((a, b) => a.name.localeCompare(b.name))
+  else if (filters.sort === 'firstFlight') result.sort(byFirstFlight(1))
+  else if (filters.sort === 'firstFlightDesc') result.sort(byFirstFlight(-1))
 
-  if (filters.sort === 'name') {
-    result.sort((a, b) => a.name.localeCompare(b.name))
-  } else if (filters.sort === 'firstFlight') {
-    // Oldest first; rockets without a first flight go last.
-    result.sort((a, b) => {
-      if (a.firstFlight === b.firstFlight) return 0
-      if (!a.firstFlight) return 1
-      if (!b.firstFlight) return -1
-      return a.firstFlight.localeCompare(b.firstFlight)
-    })
-  }
   return result
 }
 
@@ -60,7 +116,7 @@ export const useRocketsStore = defineStore('rockets', () => {
   const detailNotFound = ref(false)
   const currentDetailId = ref<string | null>(null)
 
-  const filters = reactive<RocketFilters>({ ...DEFAULT_FILTERS })
+  const filters = reactive<RocketFilters>(createDefaultFilters())
 
   // ---- getters ------------------------------------------------------------
   /** Newest local rockets first, then the API list. */
@@ -68,8 +124,18 @@ export const useRocketsStore = defineStore('rockets', () => {
 
   const filteredRockets = computed(() => applyFilters(rockets.value, filters))
 
+  const sidebarFilterCount = computed(() => countSidebarFilters(filters))
+
   const hasActiveFilters = computed(() =>
-    filters.search.trim() !== '' || filters.activeOnly || filters.sort !== DEFAULT_FILTERS.sort,
+    filters.search.trim() !== '' ||
+    filters.status !== null ||
+    filters.sort !== 'default' ||
+    sidebarFilterCount.value > 0,
+  )
+
+  /** Country codes of the loaded rockets (API + local), for the country filter. */
+  const countryCodes = computed(() =>
+    [...new Set(rockets.value.map(rocket => rocket.countryCode).filter((code): code is string => !!code))].sort(),
   )
 
   function getById (id: string): Rocket | undefined {
@@ -143,7 +209,13 @@ export const useRocketsStore = defineStore('rockets', () => {
   }
 
   function resetFilters () {
-    Object.assign(filters, DEFAULT_FILTERS)
+    Object.assign(filters, createDefaultFilters())
+  }
+
+  /** Clears only the sidebar filters; search, status and sort stay. */
+  function resetSidebarFilters () {
+    const { countries, yearFrom, yearTo, costRange, rocketTypes } = createDefaultFilters()
+    Object.assign(filters, { countries, yearFrom, yearTo, costRange, rocketTypes })
   }
 
   return {
@@ -158,11 +230,14 @@ export const useRocketsStore = defineStore('rockets', () => {
     rockets,
     filteredRockets,
     hasActiveFilters,
+    sidebarFilterCount,
+    countryCodes,
     getById,
     // actions
     fetchRockets,
     fetchRocketById,
     addRocket,
     resetFilters,
+    resetSidebarFilters,
   }
 })
