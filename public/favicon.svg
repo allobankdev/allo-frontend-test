@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tab icon: an amber rocket (brand color #FFB92E, same as the buttons)
+       on the app's dark background. -->
+  <rect width="64" height="64" rx="14" fill="#1A1A1A"/>
+  <g transform="rotate(45 32 32)">
+    <!-- flame -->
+    <path d="M26.5 46h11L32 59z" fill="#FF7A1A"/>
+    <path d="M29 46h6l-3 7z" fill="#FFE3A3"/>
+    <!-- fins -->
+    <path d="M22 33 13 45l9-2z" fill="#E0951A"/>
+    <path d="M42 33l9 12-9-2z" fill="#E0951A"/>
+    <!-- body -->
+    <path d="M32 5c7.5 7 10.5 16.5 10.5 27v14h-21V32C21.5 21.5 24.5 12 32 5z" fill="#FFB92E"/>
+    <!-- window -->
+    <circle cx="32" cy="25" r="5" fill="#1A1A1A"/>
+    <circle cx="32" cy="25" r="2.6" fill="#7FD3FF"/>
+  </g>
+</svg>
