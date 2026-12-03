@@ -1,0 +1,111 @@
+# Solution: SpaceX Rockets
+
+A Vue 3 + Vuetify 3 + TypeScript app with two screens, a rocket list and a
+rocket detail page, built on the Launch Library 2 API (v2.2.0).
+
+## Running it
+
+### With Docker Compose (recommended)
+
+```bash
+docker compose up --build            # production build served by nginx
+# open http://localhost:8080
+```
+
+The image build runs the unit tests and the type-check before bundling, so a
+broken build never produces an image.
+
+Development server with hot reload:
+
+```bash
+docker compose --profile dev up dev  # Vite dev server
+# open http://localhost:3000
+```
+
+Options (environment variables or a `.env` file next to `docker-compose.yml`):
+
+| Variable            | Default                                 | Used for                        |
+| ------------------- | --------------------------------------- | ------------------------------- |
+| `WEB_PORT`          | `8080`                                  | Host port of the nginx service  |
+| `DEV_PORT`          | `3000`                                  | Host port of the dev service    |
+| `VITE_API_BASE_URL` | `https://lldev.thespacedevs.com/2.2.0`  | API host, baked in at build time |
+
+Stop with `docker compose down`.
+
+### Without Docker (Node 22)
+
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+npm run test       # unit + component tests (Vitest)
+npm run lint
+npm run build      # type-check + production bundle
+```
+
+## Features
+
+| Requirement | How it is done |
+| --- | --- |
+| Rocket list (image, name, description) | Card grid. Descriptions are cut to 3 lines. |
+| Filter | Search on name and description (debounced, kept in the URL as `?q=`), an "Active only" switch and sorting. All on the client, so filtering makes no API calls. |
+| Add a rocket | Dialog with validation. The rocket is added to the top of the store's list with an id like `local-<uuid>`, so it can never clash with an API id. It works with filters and has its own detail page. |
+| Rocket detail | `/rockets/:id` shows the image, name, description, cost per launch, country and first flight. Rockets already in the list open with no request. A direct visit or refresh fetches the single rocket. |
+| Missing data | Nulls are handled once in the mapper and in the formatters ("Not available", "Unknown", "No description available."). A missing, broken or stalled image shows a placeholder of the same size. |
+| Loading / Fail + Retry / Success | Skeleton cards or a spinner while loading, an error panel with **Retry** on both screens, and an empty state when a filter matches nothing. An unknown id shows "Rocket not found" instead of a retry. |
+| Responsive | 1 / 2 / 3 / 4 columns by breakpoint. The detail page stacks on mobile, and the add dialog is full screen on small screens. |
+
+## Architecture
+
+```
+src/
+  config.ts              API host and constants
+  api/http.ts            fetch wrapper: base URL, JSON, typed ApiError (not-found / rate-limited / network / aborted), AbortSignal
+  api/rockets.ts         getRockets(), getRocketById(): return domain models
+  types/rocket.ts        API DTO types + the app's Rocket model
+  utils/rocketMapper.ts  DTO -> Rocket; the only place that knows API field names
+  utils/format.ts        currency / date / country formatters with fallbacks
+  stores/rockets.ts      Pinia store: list, detail cache, local rockets, filters, request status
+  components/common/     LoadingState, ErrorState, EmptyState, RocketImage (shared by both screens)
+  components/rocket/     RocketCard, RocketList, RocketListSkeleton, RocketFilterBar, AddRocketDialog, RocketDetail
+  pages/                 file-based routes: index.vue, rockets/[id].vue, [...path].vue (404)
+```
+
+Data flows in one direction: **API → mapper → store → page → presentational
+components**. Pages handle the route, the store and the lifecycle. Components get
+props, emit events and never call the API.
+
+### Lifecycle use
+- List page: `onMounted` loads the list. The store skips the request if the list
+  is already loaded, so coming back from a detail page is instant.
+- Detail page: a `watch` on the route id with `immediate: true` loads on the
+  first render and again when the id changes while the page is reused.
+- Both pages abort their in-flight request in `onBeforeUnmount`. An aborted list
+  request puts the store back to `idle` instead of `error`.
+- `RocketFilterBar` and `RocketImage` clear their timers in `onBeforeUnmount`.
+
+### Decisions
+- **Filtering on the client.** All 13 rockets come in one request, and the API
+  allows few requests per hour.
+- **Local rockets are kept in memory only**, as the assignment says. After a full
+  reload their detail URL shows "Rocket not found".
+- **`launch_cost` is parsed** from the API's numeric string into a number, so
+  it can be formatted as currency (`$52M`).
+- **Country** is shown as name + code, e.g. "United States (USA)", using
+  `Intl.DisplayNames`.
+- **Images** time out after 15 s and fall back to the placeholder, so a stalled
+  image host never leaves a spinner running forever.
+
+## Tests
+
+`npm run test` runs 37 tests (Vitest + Vue Test Utils):
+- `rocketMapper`: null handling, cost parsing, local rocket creation
+- `format`: currency, dates, countries, fallbacks
+- `http`: URL building and error mapping (404, 429, 5xx, network, abort)
+- `rockets` store: filtering and sorting, fetch status changes, retry, abort,
+  adding rockets, detail look-up order (list → cache → API, local ids)
+- `RocketDetail`: renders all fields, and never shows `null` / `NaN` / `Invalid Date`
+
+## Known limits
+- Added rockets disappear on page reload (by design; the API is read-only).
+- Images come from `thespacedevs-dev.nyc3.digitaloceanspaces.com`. On networks
+  that block that host, every card shows the "No image available" placeholder.
