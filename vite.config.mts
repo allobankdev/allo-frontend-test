@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 // Plugins
 import Components from 'unplugin-vue-components/vite'
 import Vue from '@vitejs/plugin-vue'
@@ -12,7 +13,10 @@ import { fileURLToPath, URL } from 'node:url'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    VueRouter(),
+    VueRouter({
+      // Keep generated route types inside src/ so vue-tsc picks them up
+      dts: 'src/typed-router.d.ts',
+    }),
     Vue({
       template: { transformAssetUrls },
     }),
@@ -50,6 +54,11 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+  },
+  test: {
+    environment: 'jsdom',
+    // Vuetify imports its CSS from JS; let Vite transform it instead of Node.
+    server: { deps: { inline: ['vuetify'] } },
   },
   css: {
     preprocessorOptions: {
