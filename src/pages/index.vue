@@ -19,7 +19,8 @@
     />
   </v-navigation-drawer>
 
-  <v-container class="py-6">
+  <!-- Small top padding: the sticky header adds its own 12px above the title. -->
+  <v-container class="pt-2 pb-6">
     <!-- Sticky: the title and the Filter / Add buttons stay in view while scrolling. -->
     <header class="list-header d-flex flex-wrap align-center ga-4 py-3 mb-1">
       <div class="flex-grow-1">
