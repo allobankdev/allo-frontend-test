@@ -10,6 +10,12 @@
 export const API_BASE_URL: string =
   import.meta.env.VITE_API_BASE_URL || 'https://lldev.thespacedevs.com/2.2.0'
 
+// Optional image proxy. Rocket image URLs are appended to it, URL-encoded,
+// e.g. "https://images.weserv.nl/?w=800&url=". Empty (the default) loads
+// images straight from the API's URLs. Useful on networks that block the
+// image host (DigitalOcean Spaces).
+export const IMAGE_PROXY_URL: string = import.meta.env.VITE_IMAGE_PROXY_URL || ''
+
 export const ROCKET_MANUFACTURER = 'SpaceX'
 
 // The default page size is 10; SpaceX has 13 rockets, so ask for one page of 20.

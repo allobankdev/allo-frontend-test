@@ -2,11 +2,11 @@
   <!-- When there is no URL, or the image fails or takes too long to load, show
        a placeholder of the same size so cards in the grid stay even. -->
   <v-img
-    v-if="src && !failed"
+    v-if="imageUrl && !failed"
     :alt="alt"
     :aspect-ratio="aspectRatio"
     :cover="cover"
-    :src="src"
+    :src="imageUrl"
     class="rocket-image bg-surface-light"
     @error="onError"
     @load="clearLoadTimer"
@@ -41,7 +41,8 @@
 </template>
 
 <script setup lang="ts">
-  import { onBeforeUnmount, ref, watch } from 'vue'
+  import { computed, onBeforeUnmount, ref, watch } from 'vue'
+  import { resolveImageUrl } from '@/utils/image'
 
   // A stalled image host can keep a request open for a long time; give up
   // and show the placeholder instead of an endless spinner.
@@ -56,6 +57,9 @@
     aspectRatio: 4 / 3,
     cover: true,
   })
+
+  // Goes through the optional image proxy (see IMAGE_PROXY_URL in config.ts).
+  const imageUrl = computed(() => resolveImageUrl(props.src))
 
   const failed = ref(false)
   let loadTimer: ReturnType<typeof setTimeout> | undefined

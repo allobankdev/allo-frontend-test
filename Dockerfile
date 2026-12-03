@@ -16,6 +16,8 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 FROM deps AS build
 ARG VITE_API_BASE_URL
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+ARG VITE_IMAGE_PROXY_URL
+ENV VITE_IMAGE_PROXY_URL=${VITE_IMAGE_PROXY_URL}
 COPY . .
 RUN npm run test && npm run build
 

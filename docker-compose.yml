@@ -12,6 +12,9 @@ services:
       args:
         # Leave empty to use the default lldev host from src/config.ts.
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+        # Optional image proxy, e.g. "https://images.weserv.nl/?w=800&url=",
+        # for networks that block the image host. Empty = load images directly.
+        VITE_IMAGE_PROXY_URL: ${VITE_IMAGE_PROXY_URL:-}
     image: allo-frontend-test:latest
     ports:
       - "${WEB_PORT:-8080}:80"
@@ -27,6 +30,7 @@ services:
     environment:
       # File events do not reach containers from Windows/macOS bind mounts.
       VITE_USE_POLLING: "true"
+      VITE_IMAGE_PROXY_URL: ${VITE_IMAGE_PROXY_URL:-}
     volumes:
       - .:/app
       # Keep the container's own Linux node_modules.

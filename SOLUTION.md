@@ -22,13 +22,14 @@ docker compose --profile dev up dev  # Vite dev server
 # open http://localhost:3000
 ```
 
-Options (environment variables or a `.env` file next to `docker-compose.yml`):
+Options (environment variables, or a `.env` file next to `docker-compose.yml`; see `.env.example`):
 
 | Variable            | Default                                 | Used for                        |
 | ------------------- | --------------------------------------- | ------------------------------- |
 | `WEB_PORT`          | `8080`                                  | Host port of the nginx service  |
 | `DEV_PORT`          | `3000`                                  | Host port of the dev service    |
 | `VITE_API_BASE_URL` | `https://lldev.thespacedevs.com/2.2.0`  | API host, baked in at build time |
+| `VITE_IMAGE_PROXY_URL` | empty (images load directly) | Optional image proxy, e.g. `https://images.weserv.nl/?w=800&url=`; see Known limits |
 
 Stop with `docker compose down`.
 
@@ -97,9 +98,10 @@ props, emit events and never call the API.
 
 ## Tests
 
-`npm run test` runs 37 tests (Vitest + Vue Test Utils):
+`npm run test` runs 40 tests (Vitest + Vue Test Utils):
 - `rocketMapper`: null handling, cost parsing, local rocket creation
 - `format`: currency, dates, countries, fallbacks
+- `image`: optional image proxy URL building
 - `http`: URL building and error mapping (404, 429, 5xx, network, abort)
 - `rockets` store: filtering and sorting, fetch status changes, retry, abort,
   adding rockets, detail look-up order (list → cache → API, local ids)
@@ -107,5 +109,10 @@ props, emit events and never call the API.
 
 ## Known limits
 - Added rockets disappear on page reload (by design; the API is read-only).
-- Images come from `thespacedevs-dev.nyc3.digitaloceanspaces.com`. On networks
-  that block that host, every card shows the "No image available" placeholder.
+- Images come from `thespacedevs-dev.nyc3.digitaloceanspaces.com`. Some
+  networks (for example some ISPs) block that host, and then every card shows
+  the "No image available" placeholder. To fix this, set
+  `VITE_IMAGE_PROXY_URL=https://images.weserv.nl/?w=800&url=` in `.env` and
+  rebuild. Images then load through the public weserv.nl proxy, which also
+  resizes them to 800 px wide. This is off by default so images load straight
+  from the API's URLs.
