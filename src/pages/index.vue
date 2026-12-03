@@ -1,7 +1,128 @@
 <template>
-  <HelloWorld />
+  <v-container class="py-6">
+    <header class="d-flex flex-wrap align-center ga-4 mb-4">
+      <div class="flex-grow-1">
+        <h1 class="text-h4 font-weight-bold">
+          SpaceX Rockets
+        </h1>
+        <p
+          v-if="store.listStatus === 'success'"
+          class="text-body-2 text-medium-emphasis"
+        >
+          Showing {{ store.filteredRockets.length }} of {{ store.rockets.length }} rockets
+        </p>
+      </div>
+      <v-btn
+        :disabled="store.listStatus !== 'success'"
+        color="primary"
+        prepend-icon="mdi-plus"
+        variant="flat"
+        @click="addDialogOpen = true"
+      >
+        Add rocket
+      </v-btn>
+    </header>
+
+    <RocketFilterBar
+      v-model:active-only="store.filters.activeOnly"
+      v-model:search="store.filters.search"
+      v-model:sort="store.filters.sort"
+      class="mb-4"
+    />
+
+    <ErrorState
+      v-if="store.listStatus === 'error'"
+      :message="store.listError"
+      title="Could not load rockets"
+      @retry="loadRockets(true)"
+    />
+
+    <template v-else-if="store.listStatus === 'success'">
+      <RocketList
+        v-if="store.filteredRockets.length"
+        :rockets="store.filteredRockets"
+      />
+      <EmptyState
+        v-else
+        message="Try a different search or clear the filters."
+        title="No rockets match your filters"
+      >
+        <template #actions>
+          <v-btn
+            variant="tonal"
+            @click="store.resetFilters()"
+          >
+            Clear filters
+          </v-btn>
+        </template>
+      </EmptyState>
+    </template>
+
+    <!-- `idle` and `loading` both mean "no data yet". -->
+    <RocketListSkeleton v-else />
+
+    <AddRocketDialog
+      v-model="addDialogOpen"
+      @submit="onAddRocket"
+    />
+
+    <v-snackbar
+      v-model="snackbar.show"
+      :timeout="3000"
+      color="success"
+    >
+      {{ snackbar.text }}
+    </v-snackbar>
+  </v-container>
 </template>
 
-<script lang="ts" setup>
-  //
+<script setup lang="ts">
+  import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
+  import { useRocketsStore } from '@/stores/rockets'
+  import AddRocketDialog from '@/components/rocket/AddRocketDialog.vue'
+  import EmptyState from '@/components/common/EmptyState.vue'
+  import ErrorState from '@/components/common/ErrorState.vue'
+  import RocketFilterBar from '@/components/rocket/RocketFilterBar.vue'
+  import RocketList from '@/components/rocket/RocketList.vue'
+  import RocketListSkeleton from '@/components/rocket/RocketListSkeleton.vue'
+  import type { NewRocketInput } from '@/types/rocket'
+
+  const store = useRocketsStore()
+  const route = useRoute('/')
+  const router = useRouter()
+
+  const addDialogOpen = ref(false)
+  const snackbar = reactive({ show: false, text: '' })
+
+  let controller: AbortController | null = null
+
+  function loadRockets (force = false) {
+    controller?.abort()
+    controller = new AbortController()
+    store.fetchRockets({ force, signal: controller.signal })
+  }
+
+  function onAddRocket (input: NewRocketInput) {
+    const rocket = store.addRocket(input)
+    snackbar.text = `"${rocket.name}" added`
+    snackbar.show = true
+  }
+
+  // Keep the search text in the URL (?q=…) so a filtered list survives a
+  // refresh and can be shared.
+  const initialQuery = route.query.q
+  if (typeof initialQuery === 'string' && initialQuery !== store.filters.search) {
+    store.filters.search = initialQuery
+  }
+  watch(() => store.filters.search, search => {
+    router.replace({ query: { ...route.query, q: search.trim() || undefined } })
+  })
+
+  // Lifecycle: load the list when the page appears. The store skips the
+  // request if the list is already loaded (e.g. coming back from a detail page).
+  onMounted(() => loadRockets())
+
+  // Lifecycle: cancel a request that is still running when the user leaves.
+  onBeforeUnmount(() => controller?.abort())
 </script>
