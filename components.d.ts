@@ -7,7 +7,11 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
-    HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
+    AddRocketDialog: typeof import('./src/components/AddRocketDialog.vue')['default']
+    ErrorState: typeof import('./src/components/ErrorState.vue')['default']
+    LoadingState: typeof import('./src/components/LoadingState.vue')['default']
+    RocketCard: typeof import('./src/components/RocketCard.vue')['default']
+    RocketFilter: typeof import('./src/components/RocketFilter.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }
