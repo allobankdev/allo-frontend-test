@@ -48,8 +48,8 @@
   const sortOptions: { title: string, value: RocketSort }[] = [
     { title: 'Default', value: 'default' },
     { title: 'Name (A–Z)', value: 'name' },
-    { title: 'First flight (oldest)', value: 'firstFlight' },
-    { title: 'First flight (newest)', value: 'firstFlightDesc' },
+    { title: 'First flight (oldest to newest)', value: 'firstFlight' },
+    { title: 'First flight (newest to oldest)', value: 'firstFlightDesc' },
     { title: 'Cost (highest to lowest)', value: 'costDesc' },
     { title: 'Cost (lowest to highest)', value: 'costAsc' },
   ]
