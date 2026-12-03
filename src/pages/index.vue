@@ -64,6 +64,10 @@
       @click="adding = true"
     />
 
+    <AddRocketDialog
+      v-model="adding"
+      :mobile="isMobile"
+    />
   </section>
 </template>
 
@@ -74,6 +78,7 @@ import { useRocketStore } from '@/stores/rockets'
 import RocketToolbar from '@/components/RocketToolbar.vue'
 import RocketCard from '@/components/RocketCard.vue'
 import StatusPanel from '@/components/StatusPanel.vue'
+import AddRocketDialog from '@/components/AddRocketDialog.vue'
 
 const store = useRocketStore()
 const adding = ref(false)

@@ -13,10 +13,6 @@
       class="card__img"
     />
     <div class="card__body">
-      <span
-        v-if="rocket.local"
-        class="card__tag"
-      >Added by you</span>
       <h2 class="card__name">
         {{ rocket.name }}
       </h2>
@@ -25,7 +21,7 @@
         :class="{ 'is-missing': !rocket.description }"
         :title="rocket.description || undefined"
       >
-        {{ rocket.description ?? 'No description has been published for this rocket yet.' }}
+        {{ rocket.description ?? '' }}
       </p>
     </div>
   </router-link>

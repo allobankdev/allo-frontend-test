@@ -45,7 +45,7 @@
         >
           {{ rocket.description ?? 'No description has been published for this rocket yet.' }}
         </p>
-        
+
         <section
           v-for="sec in sections"
           :key="sec.title"
@@ -134,7 +134,6 @@ const sections = computed<{ title: string, rows: Row[] }[]>(() => {
   const n = (v?: number) => formatNumber(v)
   return [
     { title: 'Overview', rows: [
-      { label: 'Manufacturer', value: r.manufacturer },
       { label: 'Cost per launch', value: formatCost(r.costPerLaunch) },
       { label: 'Country', value: formatCountry(r.country) },
       { label: 'First flight', value: formatDate(r.firstFlight) },
