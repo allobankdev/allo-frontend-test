@@ -151,3 +151,7 @@ props, emit events and never call the API.
 | Mobile filter drawer | Mobile loading | Mobile error + retry |
 | --- | --- | --- |
 | ![Mobile filter](docs/screenshots/10-mobile-filter.png) | ![Loading](docs/screenshots/11-mobile-loading.png) | ![Error](docs/screenshots/12-mobile-error-retry.png) |
+
+| Scrolled: sticky header + go-to-top button |
+| --- |
+| ![Sticky header and go-to-top button](docs/screenshots/13-scrolled-sticky-header.png) |
