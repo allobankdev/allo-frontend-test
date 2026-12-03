@@ -42,7 +42,7 @@ export const useRocketStore = defineStore('rockets', () => {
   async function loadOne (id: RocketId): Promise<RocketDetail> {
     const cached = byId(id)
     if (cached) return cached
-    const rocket = await fetchRocket(id as number)
+    const rocket = await fetchRocket(id)
     items.value.push(rocket)
     return rocket
   }

@@ -59,7 +59,7 @@ const skeletonTypes = {
 .sk-card :deep(.v-skeleton-loader__rocket-card) { flex-direction: column; padding: 16px; }
 .sk-card :deep(.v-skeleton-loader__rocket-row) { align-items: center; gap: 14px; padding: 10px; }
 .sk-card :deep(.v-skeleton-loader__image) { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 18px; flex: 0 0 auto; }
-.sk-card--row :deep(.v-skeleton-loader__avatar) { width: 96px; height: 96px; min-width: 96px; min-height: 96px; max-width: 96px; max-height: 96px; margin: 0; border-radius: 10px; flex: 0 0 auto; }
+.sk-card--row :deep(.v-skeleton-loader__avatar) { width: 96px; height: 96px; min-width: 96px; min-height: 96px; max-width: 96px; max-height: 96px; margin: 0; border-radius: 18px; flex: 0 0 auto; }
 .sk-card :deep(.v-skeleton-loader__rocket-card-body),
 .sk-card :deep(.v-skeleton-loader__rocket-row-body) { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
 .sk-card :deep(.v-skeleton-loader__rocket-card-body) { padding-top: 16px; }
