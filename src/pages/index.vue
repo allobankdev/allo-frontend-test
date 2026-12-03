@@ -20,7 +20,8 @@
   </v-navigation-drawer>
 
   <v-container class="py-6">
-    <header class="d-flex flex-wrap align-center ga-4 mb-4">
+    <!-- Sticky: the title and the Filter / Add buttons stay in view while scrolling. -->
+    <header class="list-header d-flex flex-wrap align-center ga-4 py-3 mb-1">
       <div class="flex-grow-1">
         <h1 class="text-h4 font-weight-bold">
           SpaceX Rockets
@@ -162,3 +163,12 @@
   // Lifecycle: cancel a request that is still running when the user leaves.
   onBeforeUnmount(() => controller?.abort())
 </script>
+
+<style scoped>
+.list-header {
+  position: sticky;
+  top: 0;
+  z-index: 5; /* above the cards, below the drawer, dialogs and the top button */
+  background: rgb(var(--v-theme-background)); /* cards scroll underneath */
+}
+</style>

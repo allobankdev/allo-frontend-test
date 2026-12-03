@@ -56,7 +56,7 @@ npm run build      # type-check + production bundle
 | Missing data | Nulls are handled once in the mapper and in the formatters ("Not available", "Unknown", "No description available."). A missing, broken or stalled image shows a placeholder of the same size. |
 | Loading / Fail + Retry / Success | Skeleton cards or a spinner while loading, an error panel with **Retry** on both screens, and an empty state when a filter matches nothing. An unknown id shows "Rocket not found" instead of a retry. |
 | Responsive | 1 / 2 / 3 / 4 columns by breakpoint. The detail page stacks on mobile, and the add dialog is full screen on small screens. |
-| Back to top | A round amber arrow button (no text; named "Go to top of page" for screen readers) appears at the bottom right once the page is scrolled down 300px, and scrolls smoothly back to the top. |
+| Scrolling | The page header (title, rocket count, Filter and Add rocket buttons) sticks to the top of the screen while scrolling. A round amber arrow button (no text; named "Go to top of page" for screen readers) appears at the bottom right once the page is scrolled down 300px, and scrolls smoothly back to the top. |
 
 ## Architecture
 
