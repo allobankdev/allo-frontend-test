@@ -133,14 +133,18 @@ props, emit events and never call the API.
 
 ## Screenshots
 
-| List | Filter | Detail |
+| List with filter sidebar | Sidebar filters (Active + Falcon) | Search + Sort by |
 | --- | --- | --- |
-| ![List](docs/screenshots/01-list.png) | ![Filter](docs/screenshots/02-filter.png) | ![Detail](docs/screenshots/03-detail.png) |
+| ![List](docs/screenshots/01-list.png) | ![Sidebar filters](docs/screenshots/02-sidebar-filters.png) | ![Search and sort](docs/screenshots/03-search-and-sort.png) |
 
-| Missing data | Add rocket | Added rocket |
+| Detail | Detail with missing data | Add rocket: country with flags |
 | --- | --- | --- |
-| ![Missing data](docs/screenshots/04-detail-missing-data.png) | ![Add rocket](docs/screenshots/05-add-rocket.png) | ![Added rocket](docs/screenshots/06-added-rocket.png) |
+| ![Detail](docs/screenshots/04-detail.png) | ![Missing data](docs/screenshots/05-detail-missing-data.png) | ![Country select](docs/screenshots/06-add-rocket-country.png) |
 
-| Mobile list | Mobile loading | Mobile error + retry |
+| Add rocket: filled in | Added rocket (Local) | Mobile list |
 | --- | --- | --- |
-| ![Mobile list](docs/screenshots/07-mobile-list.png) | ![Loading](docs/screenshots/08-mobile-loading.png) | ![Error](docs/screenshots/09-mobile-error-retry.png) |
+| ![Add rocket](docs/screenshots/07-add-rocket.png) | ![Added rocket](docs/screenshots/08-added-rocket.png) | ![Mobile list](docs/screenshots/09-mobile-list.png) |
+
+| Mobile filter drawer | Mobile loading | Mobile error + retry |
+| --- | --- | --- |
+| ![Mobile filter](docs/screenshots/10-mobile-filter.png) | ![Loading](docs/screenshots/11-mobile-loading.png) | ![Error](docs/screenshots/12-mobile-error-retry.png) |
