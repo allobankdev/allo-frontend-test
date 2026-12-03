@@ -2,6 +2,7 @@
   <v-container class="py-6">
     <v-btn
       class="mb-4"
+      color="primary"
       prepend-icon="mdi-arrow-left"
       variant="text"
       @click="goBack"
