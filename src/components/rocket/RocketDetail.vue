@@ -88,14 +88,8 @@
   import CountryFlag from '@/components/common/CountryFlag.vue'
   import RocketImage from '@/components/common/RocketImage.vue'
   import { formatCountry, formatCurrency, formatDate } from '@/utils/format'
-  import { getRocketStatus, statusLabel } from '@/utils/rocketStatus'
-  import type { Rocket, RocketStatus } from '@/types/rocket'
-
-  const STATUS_COLORS: Record<RocketStatus, string | undefined> = {
-    active: 'success',
-    inactive: 'info',
-    retired: undefined,
-  }
+  import { getRocketStatus, STATUS_COLORS, statusLabel } from '@/utils/rocketStatus'
+  import type { Rocket } from '@/types/rocket'
 
   interface Fact {
     label: string

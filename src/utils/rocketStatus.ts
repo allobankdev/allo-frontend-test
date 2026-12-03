@@ -33,3 +33,10 @@ export const STATUS_FILTER_OPTIONS: { title: string, value: StatusFilterValue }[
 export function statusLabel (status: StatusFilterValue): string {
   return STATUS_FILTER_OPTIONS.find(option => option.value === status)?.title ?? status
 }
+
+/** Chip color per status (undefined = the neutral default, used for retired). */
+export const STATUS_COLORS: Record<RocketStatus, string | undefined> = {
+  active: 'success',
+  inactive: 'info',
+  retired: undefined,
+}

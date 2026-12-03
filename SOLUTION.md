@@ -49,7 +49,7 @@ npm run build      # type-check + production bundle
 
 | Requirement | How it is done |
 | --- | --- |
-| Rocket list (image, name, description) | Card grid. Descriptions are cut to 3 lines. |
+| Rocket list (image, name, description) | Card grid. Each card shows the first flight year, a status chip (Active / Inactive / Retired / Local), the country flag and the cost per launch ("Cost N/A" when unknown). Descriptions are cut to 3 lines. |
 | Filter | Search on name and description (debounced; name matches are listed first), and sorting (name, first flight oldest or newest, cost highest or lowest first; unknown values always last). A **Filter sidebar** (left; slides over the page on mobile) adds status checkboxes (Active / Inactive / Retired / Local), country checkboxes with flags, a first-flight year range, a cost range slider ($0M–$9,999M) and rocket type checkboxes (Falcon / Starship / Super Heavy). Every change updates the grid at once. Opening the app always starts with every filter and sort at its default, so all rockets show; filters are kept when going to a detail page and back. All filtering runs on the client, so it makes no API calls. |
 | Add a rocket | Dialog with validation, a country select with flags and a rocket type select. The rocket is added to the top of the store's list with an id like `local-<uuid>`, so it can never clash with an API id. It works with filters and has its own detail page. |
 | Rocket detail | `/rockets/:id` shows the image, name, description, cost per launch, country and first flight. Rockets already in the list open with no request. A direct visit or refresh fetches the single rocket. |
@@ -112,7 +112,7 @@ props, emit events and never call the API.
 
 ## Tests
 
-`npm run test` runs 57 tests (Vitest + Vue Test Utils):
+`npm run test` runs 64 tests (Vitest + Vue Test Utils):
 - `rocketMapper`: null handling, cost parsing, local rocket creation
 - `format`: currency, dates, countries, fallbacks
 - `rocketStatus` and `detectRocketType`: status rules and rocket type detection
@@ -120,6 +120,7 @@ props, emit events and never call the API.
 - `http`: URL building and error mapping (404, 429, 5xx, network, abort)
 - `rockets` store: search, status, country, year, cost and type filters, sorting both ways, fetch status changes, retry, abort,
   adding rockets, detail look-up order (list → cache → API, local ids)
+- `RocketCard`: a chip for every status, the flag and cost next to it, and a missing country or cost
 - `RocketDetail`: renders all fields, and never shows `null` / `NaN` / `Invalid Date`
 - `ScrollToTopButton`: hidden at the top, shown after scrolling down, scrolls to the top, removes its scroll listener
 
