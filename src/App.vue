@@ -1,5 +1,7 @@
 <template>
   <v-app>
+    <AppNavbar />
+
     <v-main>
       <router-view />
     </v-main>
@@ -7,5 +9,5 @@
 </template>
 
 <script lang="ts" setup>
-  //
+  // Application shell
 </script>
