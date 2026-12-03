@@ -116,3 +116,17 @@ props, emit events and never call the API.
   rebuild. Images then load through the public weserv.nl proxy, which also
   resizes them to 800 px wide. This is off by default so images load straight
   from the API's URLs.
+
+## Screenshots
+
+| List | Filter | Detail |
+| --- | --- | --- |
+| ![List](docs/screenshots/01-list.png) | ![Filter](docs/screenshots/02-filter.png) | ![Detail](docs/screenshots/03-detail.png) |
+
+| Missing data | Add rocket | Added rocket |
+| --- | --- | --- |
+| ![Missing data](docs/screenshots/04-detail-missing-data.png) | ![Add rocket](docs/screenshots/05-add-rocket.png) | ![Added rocket](docs/screenshots/06-added-rocket.png) |
+
+| Mobile list | Mobile loading | Mobile error + retry |
+| --- | --- | --- |
+| ![Mobile list](docs/screenshots/07-mobile-list.png) | ![Loading](docs/screenshots/08-mobile-loading.png) | ![Error](docs/screenshots/09-mobile-error-retry.png) |
