@@ -1,0 +1,168 @@
+/**
+ * stores/rockets.ts
+ *
+ * The single source of truth for rocket data:
+ *  - the rocket list (from the API) plus rockets the user added locally
+ *  - a cache of rockets loaded one by one (detail page opened directly)
+ *  - the list filters
+ *  - request status for the list and the detail screens
+ */
+
+import { computed, reactive, ref } from 'vue'
+import { defineStore } from 'pinia'
+import { getRocketById, getRockets } from '@/api/rockets'
+import { ApiError, toErrorMessage } from '@/api/http'
+import { createLocalRocket, isLocalRocketId } from '@/utils/rocketMapper'
+import type { NewRocketInput, RequestStatus, Rocket, RocketFilters } from '@/types/rocket'
+
+const DEFAULT_FILTERS: RocketFilters = { search: '', activeOnly: false, sort: 'default' }
+
+function isAbort (error: unknown): boolean {
+  return error instanceof ApiError && error.kind === 'aborted'
+}
+
+/** Pure filter + sort, exported so it can be tested on its own. */
+export function applyFilters (rockets: Rocket[], filters: RocketFilters): Rocket[] {
+  const query = filters.search.trim().toLowerCase()
+
+  const result = rockets.filter(rocket => {
+    if (filters.activeOnly && rocket.active === false) return false
+    if (!query) return true
+    return rocket.name.toLowerCase().includes(query) ||
+      (rocket.description?.toLowerCase().includes(query) ?? false)
+  })
+
+  if (filters.sort === 'name') {
+    result.sort((a, b) => a.name.localeCompare(b.name))
+  } else if (filters.sort === 'firstFlight') {
+    // Oldest first; rockets without a first flight go last.
+    result.sort((a, b) => {
+      if (a.firstFlight === b.firstFlight) return 0
+      if (!a.firstFlight) return 1
+      if (!b.firstFlight) return -1
+      return a.firstFlight.localeCompare(b.firstFlight)
+    })
+  }
+  return result
+}
+
+export const useRocketsStore = defineStore('rockets', () => {
+  // ---- state --------------------------------------------------------------
+  const apiRockets = ref<Rocket[]>([])
+  const localRockets = ref<Rocket[]>([])
+  const detailCache = ref<Record<string, Rocket>>({})
+
+  const listStatus = ref<RequestStatus>('idle')
+  const listError = ref<string | null>(null)
+
+  const detailStatus = ref<RequestStatus>('idle')
+  const detailError = ref<string | null>(null)
+  const detailNotFound = ref(false)
+  const currentDetailId = ref<string | null>(null)
+
+  const filters = reactive<RocketFilters>({ ...DEFAULT_FILTERS })
+
+  // ---- getters ------------------------------------------------------------
+  /** Newest local rockets first, then the API list. */
+  const rockets = computed<Rocket[]>(() => [...localRockets.value, ...apiRockets.value])
+
+  const filteredRockets = computed(() => applyFilters(rockets.value, filters))
+
+  const hasActiveFilters = computed(() =>
+    filters.search.trim() !== '' || filters.activeOnly || filters.sort !== DEFAULT_FILTERS.sort,
+  )
+
+  function getById (id: string): Rocket | undefined {
+    return rockets.value.find(rocket => rocket.id === id) ?? detailCache.value[id]
+  }
+
+  // ---- actions ------------------------------------------------------------
+  /**
+   * Loads the rocket list. Does nothing if it is already loaded, unless
+   * `force` is set (used by the Retry button).
+   */
+  async function fetchRockets ({ force = false, signal }: { force?: boolean, signal?: AbortSignal } = {}) {
+    if (!force && (listStatus.value === 'success' || listStatus.value === 'loading')) return
+
+    listStatus.value = 'loading'
+    listError.value = null
+    try {
+      apiRockets.value = await getRockets(signal)
+      listStatus.value = 'success'
+    } catch (error) {
+      if (isAbort(error)) {
+        // The page went away mid-request: go back to idle so the next visit loads again.
+        listStatus.value = 'idle'
+        return
+      }
+      listError.value = toErrorMessage(error)
+      listStatus.value = 'error'
+    }
+  }
+
+  /**
+   * Makes the rocket with `id` available through `getById`:
+   *  1. already in the list or the cache (including local rockets): no request
+   *  2. a local id that is not in the store (lost on reload): not found
+   *  3. otherwise: fetch it from the API
+   */
+  async function fetchRocketById (id: string, { signal }: { signal?: AbortSignal } = {}) {
+    currentDetailId.value = id
+    detailError.value = null
+    detailNotFound.value = false
+
+    if (getById(id)) {
+      detailStatus.value = 'success'
+      return
+    }
+    if (isLocalRocketId(id)) {
+      detailNotFound.value = true
+      detailStatus.value = 'error'
+      return
+    }
+
+    detailStatus.value = 'loading'
+    try {
+      const rocket = await getRocketById(id, signal)
+      detailCache.value[rocket.id] = rocket
+      if (currentDetailId.value === id) detailStatus.value = 'success'
+    } catch (error) {
+      // Ignore cancelled requests and answers for a rocket the user already left.
+      if (isAbort(error) || currentDetailId.value !== id) return
+      detailNotFound.value = error instanceof ApiError && error.kind === 'not-found'
+      detailError.value = toErrorMessage(error)
+      detailStatus.value = 'error'
+    }
+  }
+
+  /** The API is read-only, so new rockets only live in this store. */
+  function addRocket (input: NewRocketInput): Rocket {
+    const rocket = createLocalRocket(input)
+    localRockets.value.unshift(rocket)
+    return rocket
+  }
+
+  function resetFilters () {
+    Object.assign(filters, DEFAULT_FILTERS)
+  }
+
+  return {
+    // state
+    listStatus,
+    listError,
+    detailStatus,
+    detailError,
+    detailNotFound,
+    filters,
+    // getters
+    rockets,
+    filteredRockets,
+    hasActiveFilters,
+    getById,
+    // actions
+    fetchRockets,
+    fetchRocketById,
+    addRocket,
+    resetFilters,
+  }
+})
