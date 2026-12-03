@@ -3,6 +3,8 @@
 A Vue 3 + Vuetify 3 + TypeScript app with two screens, a rocket list and a
 rocket detail page, built on the Launch Library 2 API (v2.2.0).
 
+**Live demo:** https://tomipanggabeanjob.github.io/allo-frontend-test/ (GitHub Pages, built from this branch with the image proxy turned on)
+
 ## Running it
 
 ### With Docker Compose (recommended)
