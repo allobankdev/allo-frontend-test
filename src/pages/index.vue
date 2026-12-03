@@ -27,7 +27,7 @@ onMounted(() => {
       </div>
 
       <v-btn
-        style="border-radius: 20px"
+        style="border-radius: 18px"
         color="primary"
         prepend-icon="mdi-plus"
         size="large"

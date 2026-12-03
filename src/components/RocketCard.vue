@@ -26,7 +26,7 @@ function handleImageError() {
     :to="`/rockets/${rocket.id}`"
     class="d-flex flex-column h-100"
     hover
-    rounded="lg"
+    rounded="xl"
   >
     <v-img
       :src="imgSrc"

@@ -62,7 +62,7 @@ watch(rocketId, fetchDetail);
 
     <ErrorState v-else-if="error" :message="error" @retry="fetchDetail" />
 
-    <v-card v-else-if="rocket" rounded="lg" overflow-hidden>
+    <v-card v-else-if="rocket" rounded="xl" overflow-hidden>
       <v-row no-gutters>
         <v-col cols="12" md="5">
           <v-img
