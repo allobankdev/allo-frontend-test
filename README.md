@@ -1,79 +1,121 @@
-# Allo Bank Frontend Technical Assignment
+# Rocket Explorer
 
-In this assignment, you’re assigned to create a website that displays rockets. This website only has two screens: rocket list screen and rocket detail screen. Here are the requirements:
+A small Vue app to browse, filter and add SpaceX rockets from the
+[Launch Library 2 API](https://thespacedevs.com/llapi). Built for the
+[Allo Bank frontend assignment](docs/ASSIGNMENT.md).
 
-### Functional Requirements
-- As a user, I want to see a list of rockets in the rocket list screen (Show each rocket image, rocket name, and rocket description)
-- As a user, I want to be able to filter the rockets in the rocket list screen
-- As a user, I want to be able to add the new rocket in the rocket list screen (the API is read-only, so the new rocket only needs to appear in the running app)
-- As a user, I want to be able to see the rocket detail by clicking a rocket in the rocket list screen (Show rocket image, rocket name, rocket description, cost per launch, country, first flight)
-- As a user, I want both screens to still display correctly when some rocket data is missing
+**Live demo:** _add the GitHub Pages URL here after the first deploy_
 
-### API
+| Rocket list                                       | Rocket detail                                         | Missing data                                               |
+| ------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------- |
+| ![Rocket list](docs/screenshots/desktop-list.png) | ![Rocket detail](docs/screenshots/desktop-detail.png) | ![Missing data](docs/screenshots/desktop-missing-data.png) |
 
-Use the Launch Library 2 API by The Space Devs for rocket data.
-Docs: https://thespacedevs.com/llapi
+| Phone: list                                                                           | Phone: detail                                                                             |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/mobile-list.png" width="280" alt="Rocket list on a phone"> | <img src="docs/screenshots/mobile-detail.png" width="280" alt="Rocket detail on a phone"> |
 
-Rocket list (returns all 13 SpaceX rockets in a single request):
+## Requirements
 
-    GET https://lldev.thespacedevs.com/2.2.0/config/launcher/?manufacturer__name=SpaceX&mode=detailed&limit=20
+| Requirement                                                              | Where                                                                                                                                                                                                                |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List with image, name and description                                    | [`pages/index.vue`](src/pages/index.vue), [`RocketCard.vue`](src/components/rockets/RocketCard.vue)                                                                                                                  |
+| Filter the rockets                                                       | Search, family, status and sort, kept in the URL: [`rocketFilters.ts`](src/utils/rocketFilters.ts), [`useRocketFilters.ts`](src/composables/useRocketFilters.ts)                                                     |
+| Add a rocket (client only)                                               | Validated form, saved in Pinia and `localStorage`: [`RocketFormDialog.vue`](src/components/rockets/RocketFormDialog.vue), [`stores/rockets.ts`](src/stores/rockets.ts)                                               |
+| Detail: image, name, description, cost per launch, country, first flight | [`pages/rockets/[id].vue`](src/pages/rockets/[id].vue), [`RocketDetails.vue`](src/components/rockets/RocketDetails.vue)                                                                                              |
+| Screens still work when data is missing                                  | One mapper turns empty or broken values into `null`; the UI shows "Not available" or an image placeholder: [`rocketMapper.ts`](src/api/rocketMapper.ts), [`RocketImage.vue`](src/components/rockets/RocketImage.vue) |
+| Router                                                                   | File-based routes (`unplugin-vue-router`): list, detail, 404                                                                                                                                                         |
+| State management                                                         | Pinia: [`stores/rockets.ts`](src/stores/rockets.ts)                                                                                                                                                                  |
+| Lifecycles                                                               | `onMounted` loads the list; `watch` on the route id reloads the detail; `onBeforeUnmount` cancels the detail request and the search timer                                                                            |
+| Components                                                               | 11 small components, each with a usage comment and an `@example`                                                                                                                                                     |
+| Loading, Fail/Retry, Success                                             | Skeletons, an error with a Retry button, and the result, on both screens                                                                                                                                             |
+| Responsive (nice to have)                                                | 1, 2 or 3 columns; the form fills the screen on phones                                                                                                                                                               |
 
-Single rocket:
+## Getting started
 
-    GET https://lldev.thespacedevs.com/2.2.0/config/launcher/:id/
+Needs Node 22 or newer.
 
-`mode=detailed` is required — without it the response omits `description`
-and the other detail fields. `limit=20` is required too — the default page size
-is 10, so without it you get 10 rockets and a `next` page instead of all 13.
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+```
 
-**API version:** use `2.2.0` as shown above. The docs site now showcases
-`2.3.0`, but `2.2.0` is still live with no announced end-of-life, and the field
-names in the table below are the `2.2.0` ones. Don't migrate: `2.3.0` renames
-the endpoint to `/2.3.0/launcher_configurations/` and moves several of these
-fields (`image_url` becomes `image.image_url`, `manufacturer.country_code`
-becomes a `manufacturer.country` array). Both versions return the same 13
-rockets.
+The API URL has a working default. To change it, copy `.env.example` to `.env`.
 
-| Requirement      | Field                              |
-| ---------------- | ---------------------------------- |
-| rocket image     | `image_url`                        |
-| rocket name      | `full_name`                        |
-| description      | `description`                      |
-| cost per launch  | `launch_cost`                      |
-| country          | `manufacturer.country_code`        |
-| first flight     | `maiden_flight`                    |
+| Script               | What it does                                                                     |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `npm run dev`        | Start the dev server                                                             |
+| `npm test`           | Unit and component tests (Vitest)                                                |
+| `npm run test:e2e`   | End-to-end tests (Playwright). Run `npx playwright install chromium` once first. |
+| `npm run lint:check` | ESLint, without fixing                                                           |
+| `npm run type-check` | `vue-tsc`                                                                        |
+| `npm run build`      | Type-check and build for production                                              |
 
-**Rate limit:** the API allows 15 requests/hour for anonymous users. Use the
-`lldev.thespacedevs.com` host shown above during development — it serves the
-same data with a far more generous limit. The production host,
-`ll.thespacedevs.com`, will throttle you quickly.
+## How it is built
 
-Note that some rockets have missing values for `launch_cost`, `maiden_flight`,
-and `image_url`.
+```
+src/
+  api/          fetch wrapper, endpoints, and the mapper from API data to the app's Rocket
+  types/        the Rocket model
+  stores/       Pinia store: API rockets + rockets the user added
+  composables/  useRocketFilters (URL ⇄ filters), useRocketDetail (load one rocket)
+  utils/        pure logic: filtering, formatting, validation, local rockets
+  components/   rockets/* and states/* (EmptyState, ErrorState)
+  pages/        index.vue, rockets/[id].vue, [...path].vue (404)
+```
 
-### Non-Functional Requirements
-- Use the Launch Library 2 API (see the API section above) for getting the rocket data
-- Implement routers
-- Implement state management
-- Implement lifecycles
-- Create components based will be + points
-- UI states (Loading, Fail/Retry, and Success)
-- Show loading when waiting response from API
-- If an error occurred, user can retry by pressing retry button
-- Show result when get response from API
+Data flows one way: **API → mapper → store → composables → pages → components.**
+Components never see the raw API shape.
 
-### Nice to have characteristics
-Responsive design
-You don’t need to worry about the detailed design, we’re not interested in your artistic prowess (for now), put your efforts on creating a readable/clean/maintainable source code.
+## Decisions and trade-offs
 
-### Submission
+1. **Kept the starter stack.** Vue 3, Vuetify 3 and file-based routing come with the repo, so I
+   used them as they are and added only Pinia. I did not upgrade the toolchain.
+2. **One place decides what "missing" means.** The API sends `launch_cost` as a string, and
+   `image_url`, `maiden_flight` and `launch_cost` are sometimes empty. `rocketMapper.ts` turns
+   every such value into `null`. The format helpers then show "Not available", so a screen never
+   prints `null`, `NaN` or `Invalid Date`.
+3. **Filters live in the URL.** The URL is the only source of truth for the filters, so a reload,
+   the back button and a shared link all show the same list. Filtering runs on the client, because
+   all 13 rockets come in one request and the API has a rate limit.
+4. **Fewer requests.** The list is fetched once and kept in the store. Opening a rocket from the
+   list makes no request. A direct link to `/rockets/:id` fetches only that rocket. Calls made at
+   the same time share one request.
+5. **Added rockets are local.** The API is read-only. Added rockets get a `local-` id, go to the
+   top of the list, and are saved in `localStorage`. The detail screen never asks the API for a
+   `local-` id, because the API would only answer 404.
+6. **Errors explain themselves.** Every failure becomes an `ApiError` with a kind: network,
+   not found, rate limit (HTTP 429), server or invalid response. Each kind has its own message, and
+   a 404 on the detail screen shows "Rocket not found" instead of a Retry button.
+7. **The form is safe to close.** Cancel keeps the draft, so nothing is lost by mistake, and no
+   confirmation dialog is needed. Image URLs must be `http` or `https`.
+8. **Not added on purpose.** No TanStack Query, zod or VueUse. There are only two endpoints, and a
+   typed mapper plus a small store cover them with less code to read.
 
-1.  **Fork** this repository.
+## Tests
 
-2.  Implement your solution on a dedicated feature branch (e.g., `feat/allo-spacex`).
+| Level              | Tool                                                   | What it covers                                                                                                                                                       |
+| ------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit and component | Vitest + Vue Test Utils (86 tests)                     | Mapper (using a response captured from the live API), HTTP errors, filters and URL round trip, validation, store, detail composable, cards, detail view, form dialog |
+| End-to-end         | Playwright (17 tests, on desktop Chrome and a Pixel 7) | List, filters in the URL, add a rocket, detail, missing data, 404, error and Retry, rate limit                                                                       |
 
-3.  When complete, submit your solution via a **Pull Request (PR)** back to the main repository.
-   
-4.  Please complete the form to submit your technical test: [Click Here](https://forms.gle/YAbAQxPuJAdDYmRW7)
+The E2E tests mock the API with `page.route` and the same captured response, so they are stable
+and never hit the rate limit.
 
-Good luck with your assignment! Don't hesitate to contact us if you have any questions about the assignment process.
+CI (GitHub Actions) runs lint, type-check, unit tests, build and E2E on every push and pull
+request. A second workflow deploys `main` to GitHub Pages.
+
+## Changes to the starter
+
+- `src/router/index.ts` imports from `vue-router` instead of `vue-router/auto`. Since
+  `vue-router` 4.6, the `vue-router/auto` path is an empty file, and the type-check fails.
+- `@tsconfig/node22` is pinned to `22.0.1`. Newer versions use `lib: es2024`, which TypeScript 5.6
+  does not support.
+- `.prettierrc.json` keeps the starter's style (no semicolons, single quotes). Two ESLint layout
+  rules that conflict with Prettier are turned off.
+
+## With more time
+
+- Edit and delete added rockets (delete with a confirmation dialog).
+- Automated accessibility checks (axe) in the E2E run.
+- Show stale data while a new request runs, instead of a skeleton.
+- Responsive image sizes. The API images are large.
