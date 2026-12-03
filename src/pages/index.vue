@@ -112,7 +112,7 @@
 </template>
 
 <script setup lang="ts">
-  import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+  import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import { useRocketsStore } from '@/stores/rockets'
   import AddRocketDialog from '@/components/rocket/AddRocketDialog.vue'
@@ -147,15 +147,13 @@
     snackbar.show = true
   }
 
-  // Keep the search text in the URL (?q=…) so a filtered list survives a
-  // refresh and can be shared.
-  const initialQuery = route.query.q
-  if (typeof initialQuery === 'string' && initialQuery !== store.filters.search) {
-    store.filters.search = initialQuery
+  // Opening the app always starts from the full, unfiltered list. Filters
+  // live only in the store, so they survive going to a detail page and back
+  // but never come back from an old URL. Drop a leftover `?q=` from links
+  // made by earlier versions so the address bar matches what is shown.
+  if (route.query.q !== undefined) {
+    router.replace({ query: {} })
   }
-  watch(() => store.filters.search, search => {
-    router.replace({ query: { ...route.query, q: search.trim() || undefined } })
-  })
 
   // Lifecycle: load the list when the page appears. The store skips the
   // request if the list is already loaded (e.g. coming back from a detail page).

@@ -90,10 +90,29 @@ function byFirstFlight (direction: 1 | -1) {
   }
 }
 
+/**
+ * How well a rocket matches the search: 0 = name starts with it, 1 = name
+ * contains it, 2 = only the description does. Lower is better.
+ */
+function searchRank (rocket: Rocket, query: string): number {
+  const name = rocket.name.toLowerCase()
+  if (name.startsWith(query)) return 0
+  if (name.includes(query)) return 1
+  return 2
+}
+
 /** Pure filter + sort, exported so it can be tested on its own. */
 export function applyFilters (rockets: Rocket[], filters: RocketFilters): Rocket[] {
   const query = filters.search.trim().toLowerCase()
   const result = rockets.filter(rocket => matchesFilters(rocket, filters, query))
+
+  // With the default order, a search puts name matches before rockets that
+  // only mention the term in their description ("super heavy" finds Super
+  // Heavy Prototype first, not the Starships described as "super heavy-lift").
+  // Array.sort is stable, so ties keep the API order.
+  if (filters.sort === 'default' && query) {
+    result.sort((a, b) => searchRank(a, query) - searchRank(b, query))
+  }
 
   if (filters.sort === 'name') result.sort((a, b) => a.name.localeCompare(b.name))
   else if (filters.sort === 'firstFlight') result.sort(byFirstFlight(1))

@@ -117,7 +117,7 @@ Tasks:
 - [x] Filtering happens **on the client** as a store getter
   (`filteredRockets = computed(...)`). The full list is already loaded, so there are
   no extra API calls, which matters with the rate limit.
-- [x] Optional: sync the search term to the URL query (`?q=falcon`) so a filter
+- [ ] Optional (removed): sync the search term to the URL query (`?q=falcon`) so a filter
   survives a refresh and can be shared.
 - [x] Show `EmptyState` with a "Clear filter" action when nothing matches.
 

@@ -58,6 +58,25 @@ describe('applyFilters', () => {
     expect(applyFilters(all, withFilters({ search: 'heavy-lift' }))).toEqual([starship])
   })
 
+  it('puts name matches before description-only matches in the default order', () => {
+    const starshipV1 = makeRocket({ id: '464', name: 'Starship V1', description: 'Starship reusable two-stage super heavy-lift launch vehicle.' })
+    const superHeavy = makeRocket({ id: '463', name: 'Super Heavy Prototype', description: 'Prototype of SpaceX\'s Super Heavy.' })
+    const falconHeavy = makeRocket({ id: '161', name: 'Falcon Heavy', description: 'A heavy-lift variant of Falcon 9.' })
+
+    expect(applyFilters([starshipV1, superHeavy], withFilters({ search: 'super heavy' })).map(r => r.id))
+      .toEqual(['463', '464'])
+    // Name matches keep their API order; description-only matches go last.
+    expect(applyFilters([starshipV1, falconHeavy, superHeavy], withFilters({ search: 'heavy' })).map(r => r.id))
+      .toEqual(['161', '463', '464'])
+    // A name that starts with the term beats one that only contains it.
+    const megaSuper = makeRocket({ id: '900', name: 'Mega Super' })
+    expect(applyFilters([megaSuper, superHeavy], withFilters({ search: 'super' })).map(r => r.id))
+      .toEqual(['463', '900'])
+    // An explicit sort still wins over relevance.
+    expect(applyFilters([starshipV1, superHeavy], withFilters({ search: 'super heavy', sort: 'name' })).map(r => r.id))
+      .toEqual(['464', '463'])
+  })
+
   it('filters by status', () => {
     expect(applyFilters(all, withFilters({ status: 'active' }))).toEqual([falcon9])
     expect(applyFilters(all, withFilters({ status: 'inactive' }))).toEqual([starship])
