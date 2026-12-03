@@ -91,3 +91,11 @@
   // Lifecycle: no timer may fire after the component is gone.
   onBeforeUnmount(clearLoadTimer)
 </script>
+
+<style scoped>
+/* v-img / v-responsive grow by default (flex: 1 0 auto). Inside a card that is
+   stretched to its row's height this made short cards' images taller. */
+.rocket-image {
+  flex: 0 0 auto;
+}
+</style>
