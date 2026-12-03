@@ -77,10 +77,14 @@ describe('applyFilters', () => {
       .toEqual(['464', '463'])
   })
 
-  it('filters by status', () => {
-    expect(applyFilters(all, withFilters({ status: 'active' }))).toEqual([falcon9])
-    expect(applyFilters(all, withFilters({ status: 'inactive' }))).toEqual([starship])
-    expect(applyFilters(all, withFilters({ status: 'retired' }))).toEqual([falcon1])
+  it('filters by any of the checked statuses, with local rockets as their own category', () => {
+    const withLocal = [...all, garuda]
+    expect(applyFilters(withLocal, withFilters({ statuses: ['active'] }))).toEqual([falcon9])
+    expect(applyFilters(withLocal, withFilters({ statuses: ['inactive'] }))).toEqual([starship])
+    expect(applyFilters(withLocal, withFilters({ statuses: ['retired'] }))).toEqual([falcon1])
+    expect(applyFilters(withLocal, withFilters({ statuses: ['local'] }))).toEqual([garuda])
+    expect(applyFilters(withLocal, withFilters({ statuses: ['active', 'local'] }))).toEqual([falcon9, garuda])
+    expect(applyFilters(withLocal, withFilters({ statuses: [] }))).toHaveLength(4)
   })
 
   it('filters by country', () => {
@@ -107,7 +111,7 @@ describe('applyFilters', () => {
 
   it('counts the sidebar filters that are set', () => {
     expect(countSidebarFilters(createDefaultFilters())).toBe(0)
-    expect(countSidebarFilters(withFilters({ countries: ['USA'], yearTo: 2020, costRange: [5, 9999] }))).toBe(3)
+    expect(countSidebarFilters(withFilters({ statuses: ['local'], countries: ['USA'], yearTo: 2020, costRange: [5, 9999] }))).toBe(4)
   })
 
   it('sorts by first flight both ways with unknown dates last', () => {
@@ -179,7 +183,7 @@ describe('useRocketsStore', () => {
   it('resets filters', () => {
     const store = useRocketsStore()
     store.filters.search = 'x'
-    store.filters.status = 'active'
+    store.filters.sort = 'name'
     store.filters.countries = ['USA']
     expect(store.hasActiveFilters).toBe(true)
     store.resetFilters()

@@ -47,6 +47,9 @@ export type RocketType = typeof ROCKET_TYPES[number]
  */
 export type RocketStatus = 'active' | 'inactive' | 'retired'
 
+/** Status filter categories: the three statuses plus rockets added in the app. */
+export type StatusFilterValue = RocketStatus | 'local'
+
 export interface Rocket {
   /** String so that local ids such as "local-<uuid>" fit too. */
   id: string
@@ -86,9 +89,9 @@ export const COST_RANGE_MAX = 9999
 
 export interface RocketFilters {
   search: string
-  /** null = all statuses. */
-  status: RocketStatus | null
   sort: RocketSort
+  /** Status categories to show (any of them); empty = all. */
+  statuses: StatusFilterValue[]
   /** Alpha-3 codes; empty = all countries. */
   countries: string[]
   /** First-flight year bounds (inclusive); null = no bound. */

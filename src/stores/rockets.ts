@@ -13,7 +13,7 @@ import { defineStore } from 'pinia'
 import { getRocketById, getRockets } from '@/api/rockets'
 import { ApiError, toErrorMessage } from '@/api/http'
 import { createLocalRocket, isLocalRocketId } from '@/utils/rocketMapper'
-import { getRocketStatus } from '@/utils/rocketStatus'
+import { getStatusFilterValue } from '@/utils/rocketStatus'
 import { yearOf } from '@/utils/format'
 import { COST_RANGE_MAX, COST_RANGE_MIN } from '@/types/rocket'
 import type { NewRocketInput, RequestStatus, Rocket, RocketFilters } from '@/types/rocket'
@@ -24,7 +24,7 @@ const MILLION = 1_000_000
 export function createDefaultFilters (): RocketFilters {
   return {
     search: '',
-    status: null,
+    statuses: [],
     sort: 'default',
     countries: [],
     yearFrom: null,
@@ -42,9 +42,10 @@ function isFullCostRange ([min, max]: [number, number]): boolean {
   return min <= COST_RANGE_MIN && max >= COST_RANGE_MAX
 }
 
-/** How many sidebar filters (country, year, cost, type) are set. */
+/** How many sidebar filters (status, country, year, cost, type) are set. */
 export function countSidebarFilters (filters: RocketFilters): number {
   return [
+    filters.statuses.length > 0,
     filters.countries.length > 0,
     filters.yearFrom != null || filters.yearTo != null,
     !isFullCostRange(filters.costRange),
@@ -56,7 +57,7 @@ function matchesFilters (rocket: Rocket, filters: RocketFilters, query: string):
   if (query && !rocket.name.toLowerCase().includes(query) &&
     !(rocket.description?.toLowerCase().includes(query) ?? false)) return false
 
-  if (filters.status && getRocketStatus(rocket) !== filters.status) return false
+  if (filters.statuses.length && !filters.statuses.includes(getStatusFilterValue(rocket))) return false
 
   if (filters.countries.length && !(rocket.countryCode && filters.countries.includes(rocket.countryCode))) return false
 
@@ -147,7 +148,6 @@ export const useRocketsStore = defineStore('rockets', () => {
 
   const hasActiveFilters = computed(() =>
     filters.search.trim() !== '' ||
-    filters.status !== null ||
     filters.sort !== 'default' ||
     sidebarFilterCount.value > 0,
   )
@@ -231,10 +231,10 @@ export const useRocketsStore = defineStore('rockets', () => {
     Object.assign(filters, createDefaultFilters())
   }
 
-  /** Clears only the sidebar filters; search, status and sort stay. */
+  /** Clears only the sidebar filters; search and sort stay. */
   function resetSidebarFilters () {
-    const { countries, yearFrom, yearTo, costRange, rocketTypes } = createDefaultFilters()
-    Object.assign(filters, { countries, yearFrom, yearTo, costRange, rocketTypes })
+    const { statuses, countries, yearFrom, yearTo, costRange, rocketTypes } = createDefaultFilters()
+    Object.assign(filters, { statuses, countries, yearFrom, yearTo, costRange, rocketTypes })
   }
 
   return {

@@ -20,6 +20,23 @@
       </v-btn>
     </div>
 
+    <!-- Status -->
+    <section class="filter-section">
+      <h3 class="filter-section__title">
+        Status
+      </h3>
+      <v-checkbox
+        v-for="option in STATUS_FILTER_OPTIONS"
+        :key="option.value"
+        v-model="statuses"
+        :label="option.title"
+        :value="option.value"
+        color="primary"
+        density="compact"
+        hide-details
+      />
+    </section>
+
     <!-- Country -->
     <section class="filter-section">
       <h3 class="filter-section__title">
@@ -136,7 +153,8 @@
   import { ref, watch } from 'vue'
   import CountryFlag from '@/components/common/CountryFlag.vue'
   import { COST_RANGE_MAX, COST_RANGE_MIN, ROCKET_TYPES } from '@/types/rocket'
-  import type { RocketType } from '@/types/rocket'
+  import { STATUS_FILTER_OPTIONS } from '@/utils/rocketStatus'
+  import type { RocketType, StatusFilterValue } from '@/types/rocket'
 
   const YEAR_MIN = 1900
   const YEAR_MAX = 2100
@@ -151,6 +169,7 @@
   const emit = defineEmits<{ reset: [] }>()
 
   // Every model change goes straight to the store, so the grid updates at once.
+  const statuses = defineModel<StatusFilterValue[]>('statuses', { required: true })
   const countries = defineModel<string[]>('countries', { required: true })
   const yearFrom = defineModel<number | null>('yearFrom', { required: true })
   const yearTo = defineModel<number | null>('yearTo', { required: true })

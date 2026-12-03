@@ -4,11 +4,13 @@
  * The API only says whether a rocket is `active`. The app shows three statuses:
  *  - active:   active and has flown (in service)
  *  - inactive: active but not flown yet (in development), or status unknown
- *              (rockets added in the app)
  *  - retired:  not active any more
+ *
+ * The status filter adds a fourth category, "local", for rockets added in the
+ * app: their status is unknown, so they are filtered as Local only.
  */
 
-import type { Rocket, RocketStatus } from '@/types/rocket'
+import type { Rocket, RocketStatus, StatusFilterValue } from '@/types/rocket'
 
 export function getRocketStatus (rocket: Pick<Rocket, 'active' | 'firstFlight'>): RocketStatus {
   if (rocket.active === false) return 'retired'
@@ -16,12 +18,18 @@ export function getRocketStatus (rocket: Pick<Rocket, 'active' | 'firstFlight'>)
   return 'inactive'
 }
 
-export const ROCKET_STATUS_OPTIONS: { title: string, value: RocketStatus }[] = [
+/** The status filter category a rocket belongs to. */
+export function getStatusFilterValue (rocket: Pick<Rocket, 'active' | 'firstFlight' | 'isLocal'>): StatusFilterValue {
+  return rocket.isLocal ? 'local' : getRocketStatus(rocket)
+}
+
+export const STATUS_FILTER_OPTIONS: { title: string, value: StatusFilterValue }[] = [
   { title: 'Active', value: 'active' },
   { title: 'Inactive', value: 'inactive' },
   { title: 'Retired', value: 'retired' },
+  { title: 'Local', value: 'local' },
 ]
 
-export function statusLabel (status: RocketStatus): string {
-  return ROCKET_STATUS_OPTIONS.find(option => option.value === status)?.title ?? status
+export function statusLabel (status: StatusFilterValue): string {
+  return STATUS_FILTER_OPTIONS.find(option => option.value === status)?.title ?? status
 }

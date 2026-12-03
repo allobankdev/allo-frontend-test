@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getRocketStatus, statusLabel } from '@/utils/rocketStatus'
+import { getRocketStatus, getStatusFilterValue, statusLabel } from '@/utils/rocketStatus'
 
 describe('getRocketStatus', () => {
   it('is active when active and flown', () => {
@@ -17,5 +17,13 @@ describe('getRocketStatus', () => {
 
   it('has readable labels', () => {
     expect(statusLabel('retired')).toBe('Retired')
+    expect(statusLabel('local')).toBe('Local')
+  })
+})
+
+describe('getStatusFilterValue', () => {
+  it('puts rockets added in the app in the Local category', () => {
+    expect(getStatusFilterValue({ active: null, firstFlight: null, isLocal: true })).toBe('local')
+    expect(getStatusFilterValue({ active: true, firstFlight: null, isLocal: false })).toBe('inactive')
   })
 })

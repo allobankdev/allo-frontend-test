@@ -10,6 +10,7 @@
       v-model:cost-range="store.filters.costRange"
       v-model:countries="store.filters.countries"
       v-model:rocket-types="store.filters.rocketTypes"
+      v-model:statuses="store.filters.statuses"
       v-model:year-from="store.filters.yearFrom"
       v-model:year-to="store.filters.yearTo"
       :active-count="store.sidebarFilterCount"
@@ -60,7 +61,6 @@
     <RocketFilterBar
       v-model:search="store.filters.search"
       v-model:sort="store.filters.sort"
-      v-model:status="store.filters.status"
       class="mb-4"
     />
 
