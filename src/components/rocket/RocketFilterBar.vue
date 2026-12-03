@@ -50,6 +50,8 @@
     { title: 'Name (A–Z)', value: 'name' },
     { title: 'First flight (oldest)', value: 'firstFlight' },
     { title: 'First flight (newest)', value: 'firstFlightDesc' },
+    { title: 'Cost (highest to lowest)', value: 'costDesc' },
+    { title: 'Cost (lowest to highest)', value: 'costAsc' },
   ]
 
   // Typing updates `searchInput` right away; the store only gets the value

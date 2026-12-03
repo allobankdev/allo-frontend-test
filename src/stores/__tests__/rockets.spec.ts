@@ -114,6 +114,12 @@ describe('applyFilters', () => {
     expect(countSidebarFilters(withFilters({ statuses: ['local'], countries: ['USA'], yearTo: 2020, costRange: [5, 9999] }))).toBe(4)
   })
 
+  it('sorts by cost both ways with unknown costs last', () => {
+    // all = Starship (no cost), Falcon 9 ($52M), Falcon 1 ($7M)
+    expect(applyFilters(all, withFilters({ sort: 'costDesc' })).map(r => r.id)).toEqual(['164', '133', '528'])
+    expect(applyFilters(all, withFilters({ sort: 'costAsc' })).map(r => r.id)).toEqual(['133', '164', '528'])
+  })
+
   it('sorts by first flight both ways with unknown dates last', () => {
     expect(applyFilters(all, withFilters({ sort: 'firstFlight' })).map(r => r.id)).toEqual(['133', '164', '528'])
     expect(applyFilters(all, withFilters({ sort: 'firstFlightDesc' })).map(r => r.id)).toEqual(['164', '133', '528'])

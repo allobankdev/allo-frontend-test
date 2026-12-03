@@ -91,6 +91,16 @@ function byFirstFlight (direction: 1 | -1) {
   }
 }
 
+/** Compares cost per launch; rockets without a cost always go last. */
+function byCost (direction: 1 | -1) {
+  return (a: Rocket, b: Rocket) => {
+    if (a.launchCost === b.launchCost) return 0
+    if (a.launchCost == null) return 1
+    if (b.launchCost == null) return -1
+    return (a.launchCost - b.launchCost) * direction
+  }
+}
+
 /**
  * How well a rocket matches the search: 0 = name starts with it, 1 = name
  * contains it, 2 = only the description does. Lower is better.
@@ -118,6 +128,8 @@ export function applyFilters (rockets: Rocket[], filters: RocketFilters): Rocket
   if (filters.sort === 'name') result.sort((a, b) => a.name.localeCompare(b.name))
   else if (filters.sort === 'firstFlight') result.sort(byFirstFlight(1))
   else if (filters.sort === 'firstFlightDesc') result.sort(byFirstFlight(-1))
+  else if (filters.sort === 'costDesc') result.sort(byCost(-1))
+  else if (filters.sort === 'costAsc') result.sort(byCost(1))
 
   return result
 }

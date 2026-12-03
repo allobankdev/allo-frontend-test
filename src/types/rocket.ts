@@ -81,7 +81,7 @@ export interface NewRocketInput {
 
 export type RequestStatus = 'idle' | 'loading' | 'success' | 'error'
 
-export type RocketSort = 'default' | 'name' | 'firstFlight' | 'firstFlightDesc'
+export type RocketSort = 'default' | 'name' | 'firstFlight' | 'firstFlightDesc' | 'costDesc' | 'costAsc'
 
 /** Cost slider bounds, in millions of USD. */
 export const COST_RANGE_MIN = 0
