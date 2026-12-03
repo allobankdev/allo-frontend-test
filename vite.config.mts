@@ -12,7 +12,10 @@ import { fileURLToPath, URL } from 'node:url'
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
-    VueRouter(),
+    VueRouter({
+      // Keep the generated route types inside src/ so the type-check sees them.
+      dts: 'src/typed-router.d.ts',
+    }),
     Vue({
       template: { transformAssetUrls },
     }),
@@ -50,6 +53,8 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+    // Needed inside Docker on Windows/macOS, where file events do not reach the container.
+    watch: process.env.VITE_USE_POLLING === 'true' ? { usePolling: true, interval: 300 } : undefined,
   },
   css: {
     preprocessorOptions: {
