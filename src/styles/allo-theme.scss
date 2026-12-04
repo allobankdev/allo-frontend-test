@@ -1,0 +1,32 @@
+html,
+body,
+#app {
+  min-height: 100%;
+}
+
+body {
+  background: #f6f6f3;
+  color: #282828;
+}
+
+.v-application {
+  background: #f6f6f3 !important;
+  color: #282828;
+}
+
+.v-card {
+  border-color: rgba(40, 40, 40, 0.12) !important;
+}
+
+.v-field--variant-outlined .v-field__outline {
+  --v-field-border-opacity: 0.28;
+}
+
+.v-btn--variant-flat.v-btn--color-primary {
+  color: #282828 !important;
+  font-weight: 700;
+}
+
+.v-overlay__scrim {
+  background: #282828 !important;
+}
