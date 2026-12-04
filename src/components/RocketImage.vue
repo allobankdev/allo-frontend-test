@@ -1,7 +1,7 @@
 <template>
   <v-img
     :alt="alt"
-    class="bg-grey-lighten-3"
+    class="bg-surface-variant"
     cover
     :height="height"
     :src="src ?? undefined"

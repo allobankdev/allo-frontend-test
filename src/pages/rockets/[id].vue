@@ -43,9 +43,8 @@
           >
             <RocketImage
               :alt="rocket.name"
-              height="100%"
+              class="detail-image"
               :src="rocket.imageUrl"
-              class="min-h-image"
             />
           </v-col>
           <v-col
@@ -68,6 +67,7 @@
                 {{ rocket.description || 'No description available.' }}
               </p>
               <v-list
+                class="pa-0"
                 density="compact"
                 lines="one"
               >
@@ -134,7 +134,14 @@
 </script>
 
 <style scoped>
-.min-h-image {
-  min-height: 260px;
+.detail-image {
+  height: 320px;
+}
+
+@media (min-width: 960px) {
+  .detail-image {
+    height: 100%;
+    min-height: 360px;
+  }
 }
 </style>
