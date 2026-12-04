@@ -1,5 +1,6 @@
 export type AsyncStatus = 'idle' | 'loading' | 'success' | 'error'
 export type StatusFilter = 'all' | 'active' | 'retired'
+export type SortOption = 'default' | 'name-asc' | 'cost-asc' | 'flight-desc'
 
 export interface Rocket {
   id: string

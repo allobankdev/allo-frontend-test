@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { fetchRocketDetail, fetchSpaceXRockets } from '@/services/rocketApi'
-import type { AsyncStatus, NewRocketInput, Rocket, StatusFilter } from '@/types/rocket'
+import type { AsyncStatus, NewRocketInput, Rocket, SortOption, StatusFilter } from '@/types/rocket'
 
 const SESSION_STORAGE_KEY = 'allo:custom-rockets'
 
@@ -43,6 +43,8 @@ export const useRocketStore = defineStore('rockets', () => {
 
   const searchQuery = ref('')
   const statusFilter = ref<StatusFilter>('all')
+  const knownCostOnly = ref(false)
+  const sortBy = ref<SortOption>('default')
 
   const allRockets = computed<Rocket[]>(() => [
     ...customRockets.value,
@@ -52,11 +54,14 @@ export const useRocketStore = defineStore('rockets', () => {
   const filteredRockets = computed<Rocket[]>(() => {
     const query = searchQuery.value.trim().toLowerCase()
 
-    return allRockets.value.filter(rocket => {
+    const filtered = allRockets.value.filter(rocket => {
       if (statusFilter.value === 'active' && rocket.active !== true) {
         return false
       }
       if (statusFilter.value === 'retired' && rocket.active !== false) {
+        return false
+      }
+      if (knownCostOnly.value && rocket.launchCost === null) {
         return false
       }
       if (!query) {
@@ -70,6 +75,39 @@ export const useRocketStore = defineStore('rockets', () => {
       ].join(' ').toLowerCase()
 
       return searchable.includes(query)
+    })
+
+    if (sortBy.value === 'default') {
+      return filtered
+    }
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy.value === 'name-asc') {
+        return a.fullName.localeCompare(b.fullName)
+      }
+      if (sortBy.value === 'cost-asc') {
+        if (a.launchCost === null && b.launchCost === null) {
+          return a.fullName.localeCompare(b.fullName)
+        }
+        if (a.launchCost === null) {
+          return 1
+        }
+        if (b.launchCost === null) {
+          return -1
+        }
+        return a.launchCost - b.launchCost
+      }
+      // flight-desc (newest first, unknown dates last)
+      if (!a.maidenFlight && !b.maidenFlight) {
+        return a.fullName.localeCompare(b.fullName)
+      }
+      if (!a.maidenFlight) {
+        return 1
+      }
+      if (!b.maidenFlight) {
+        return -1
+      }
+      return b.maidenFlight.localeCompare(a.maidenFlight)
     })
   })
 
@@ -183,6 +221,8 @@ export const useRocketStore = defineStore('rockets', () => {
   function resetFilters (): void {
     searchQuery.value = ''
     statusFilter.value = 'all'
+    knownCostOnly.value = false
+    sortBy.value = 'default'
   }
 
   return {
@@ -195,6 +235,8 @@ export const useRocketStore = defineStore('rockets', () => {
     detailError,
     searchQuery,
     statusFilter,
+    knownCostOnly,
+    sortBy,
     allRockets,
     filteredRockets,
     getRocketById,

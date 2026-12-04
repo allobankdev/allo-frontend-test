@@ -79,6 +79,17 @@ describe('rocketStore', () => {
     store.statusFilter = 'all'
     store.searchQuery = 'starship'
     expect(store.filteredRockets.map(r => r.id)).toEqual(['522'])
+
+    store.resetFilters()
+    store.knownCostOnly = true
+    expect(store.filteredRockets.map(r => r.id)).toEqual(['164'])
+
+    store.knownCostOnly = false
+    store.sortBy = 'cost-asc'
+    expect(store.filteredRockets.map(r => r.id)).toEqual(['164', '522'])
+
+    store.sortBy = 'name-asc'
+    expect(store.filteredRockets.map(r => r.id)).toEqual(['164', '522'])
   })
 
   it('adds local custom rocket, persists to sessionStorage, and resolves detail without network call', async () => {

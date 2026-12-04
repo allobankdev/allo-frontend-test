@@ -20,7 +20,9 @@
     </div>
 
     <RocketFilterBar
+      v-model:known-cost-only="store.knownCostOnly"
       v-model:search-query="store.searchQuery"
+      v-model:sort-by="store.sortBy"
       v-model:status-filter="store.statusFilter"
       @add-rocket="isAddDialogOpen = true"
     />
@@ -71,16 +73,60 @@
 </template>
 
 <script lang="ts" setup>
-  import { onMounted, onUnmounted, reactive, ref } from 'vue'
+  import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
   import { useRocketStore } from '@/stores/rocketStore'
-  import type { NewRocketInput } from '@/types/rocket'
+  import type { NewRocketInput, SortOption, StatusFilter } from '@/types/rocket'
 
+  const route = useRoute()
+  const router = useRouter()
   const store = useRocketStore()
   const isAddDialogOpen = ref(false)
   const snackbar = reactive({
     visible: false,
     text: '',
   })
+
+  const VALID_STATUSES: StatusFilter[] = ['all', 'active', 'retired']
+  const VALID_SORTS: SortOption[] = ['default', 'name-asc', 'cost-asc', 'flight-desc']
+
+  function hydrateFiltersFromUrl () {
+    const q = typeof route.query.q === 'string' ? route.query.q : ''
+    const status = typeof route.query.status === 'string' && VALID_STATUSES.includes(route.query.status as StatusFilter)
+      ? (route.query.status as StatusFilter)
+      : 'all'
+    const knownCost = route.query.knownCost === '1'
+    const sort = typeof route.query.sort === 'string' && VALID_SORTS.includes(route.query.sort as SortOption)
+      ? (route.query.sort as SortOption)
+      : 'default'
+
+    if (route.query.q !== undefined || route.query.status !== undefined || route.query.knownCost !== undefined || route.query.sort !== undefined) {
+      store.searchQuery = q
+      store.statusFilter = status
+      store.knownCostOnly = knownCost
+      store.sortBy = sort
+    }
+  }
+
+  watch(
+    () => [store.searchQuery, store.statusFilter, store.knownCostOnly, store.sortBy] as const,
+    ([q, status, knownCost, sort]) => {
+      const nextQuery: Record<string, string> = {}
+      if (q.trim()) {
+        nextQuery.q = q.trim()
+      }
+      if (status !== 'all') {
+        nextQuery.status = status
+      }
+      if (knownCost) {
+        nextQuery.knownCost = '1'
+      }
+      if (sort !== 'default') {
+        nextQuery.sort = sort
+      }
+      router.replace({ query: nextQuery })
+    },
+  )
 
   let activeController: AbortController | null = null
 
@@ -101,6 +147,7 @@
   }
 
   onMounted(() => {
+    hydrateFiltersFromUrl()
     loadRockets(false)
   })
 

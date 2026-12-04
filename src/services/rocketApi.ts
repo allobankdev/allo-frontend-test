@@ -1,7 +1,7 @@
 import type { LauncherConfigDto, LauncherConfigListResponseDto } from '@/types/api'
 import type { Rocket } from '@/types/rocket'
 
-const API_BASE_URL = 'https://lldev.thespacedevs.com/2.2.0/config/launcher'
+const API_BASE_URL = (import.meta.env.VITE_LL2_API_BASE_URL || 'https://lldev.thespacedevs.com/2.2.0/config/launcher').replace(/\/+$/, '')
 
 export class ApiError extends Error {
   readonly status: number
