@@ -5,16 +5,10 @@
         cols="12"
         md="5"
       >
-        <v-card
-          class="overflow-hidden"
-          variant="flat"
-        >
-          <RocketImage
-            :alt="rocket.name"
-            :aspect-ratio="3 / 4"
-            :src="rocket.imageUrl"
-          />
-        </v-card>
+        <RocketGallery
+          :alt="rocket.name"
+          :photos="gallery"
+        />
       </v-col>
 
       <v-col
@@ -86,10 +80,12 @@
 <script setup lang="ts">
   import { computed } from 'vue'
   import CountryFlag from '@/components/common/CountryFlag.vue'
-  import RocketImage from '@/components/common/RocketImage.vue'
+  import RocketGallery from '@/components/rocket/RocketGallery.vue'
   import { formatCountry, formatCurrency, formatDate } from '@/utils/format'
+  import { buildGallery } from '@/utils/rocketGallery'
   import { getRocketStatus, STATUS_COLORS, statusLabel } from '@/utils/rocketStatus'
   import type { Rocket } from '@/types/rocket'
+  import type { RocketPhoto } from '@/types/photo'
 
   interface Fact {
     label: string
@@ -100,7 +96,13 @@
     flagCode?: string | null
   }
 
-  const props = defineProps<{ rocket: Rocket }>()
+  const props = defineProps<{
+    rocket: Rocket
+    /** Gallery photos; without them the gallery shows the rocket's own image. */
+    photos?: RocketPhoto[]
+  }>()
+
+  const gallery = computed(() => props.photos ?? buildGallery(props.rocket, []))
 
   const status = computed(() => getRocketStatus(props.rocket))
 

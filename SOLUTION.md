@@ -52,7 +52,7 @@ npm run build      # type-check + production bundle
 | Rocket list (image, name, description) | Card grid. Each card shows the first flight year, a status chip (Active / Inactive / Retired / Local), the country flag and the cost per launch ("Cost N/A" when unknown). Descriptions are cut to 3 lines. |
 | Filter | Search on name and description (debounced; name matches are listed first), and sorting (name, first flight oldest or newest, cost highest or lowest first; unknown values always last). A **Filter sidebar** (left; slides over the page on mobile) adds status checkboxes (Active / Inactive / Retired / Local), country checkboxes with flags, a first-flight year range, a cost range slider ($0M–$9,999M) and rocket type checkboxes (Falcon / Starship / Super Heavy). Every change updates the grid at once. Opening the app always starts with every filter and sort at its default, so all rockets show; filters are kept when going to a detail page and back. All filtering runs on the client, so it makes no API calls. |
 | Add a rocket | Dialog with validation, a country select with flags and a rocket type select. The rocket is added to the top of the store's list with an id like `local-<uuid>`, so it can never clash with an API id. It works with filters and has its own detail page. |
-| Rocket detail | `/rockets/:id` shows the image, name, description, cost per launch, country and first flight. Rockets already in the list open with no request. A direct visit or refresh fetches the single rocket. |
+| Rocket detail | `/rockets/:id` shows a **photo gallery** (swipe on touch screens, arrows, ←/→ keys, a "2 / 8" counter and thumbnails), name, description, cost per launch, country and first flight. Rockets already in the list open with no request. A direct visit or refresh fetches the single rocket. |
 | Missing data | Nulls are handled once in the mapper and in the formatters ("Not available", "Unknown", "No description available."). A missing, broken or stalled image shows a placeholder of the same size. |
 | Loading / Fail + Retry / Success | Skeleton cards or a spinner while loading, an error panel with **Retry** on both screens, and an empty state when a filter matches nothing. An unknown id shows "Rocket not found" instead of a retry. |
 | Responsive | 1 / 2 / 3 / 4 columns by breakpoint. The detail page stacks on mobile, and the add dialog is full screen on small screens. |
@@ -65,12 +65,14 @@ src/
   config.ts              API host and constants
   api/http.ts            fetch wrapper: base URL, JSON, typed ApiError (not-found / rate-limited / network / aborted), AbortSignal
   api/rockets.ts         getRockets(), getRocketById(): return domain models
+  api/wikipedia.ts       getArticlePhotos(): extra gallery photos from a Wikipedia article
   types/rocket.ts        API DTO types + the app's Rocket model
   utils/rocketMapper.ts  DTO -> Rocket; the only place that knows API field names
   utils/format.ts        currency / date / country formatters with fallbacks
-  stores/rockets.ts      Pinia store: list, detail cache, local rockets, filters, request status
+  utils/rocketGallery.ts which article per rocket, which files are photos, gallery order
+  stores/rockets.ts      Pinia store: list, detail cache, gallery photos, local rockets, filters, request status
   components/common/     LoadingState, ErrorState, EmptyState, RocketImage (shared by both screens)
-  components/rocket/     RocketCard, RocketList, RocketListSkeleton, RocketFilterBar, AddRocketDialog, RocketDetail
+  components/rocket/     RocketCard, RocketList, RocketListSkeleton, RocketFilterBar, AddRocketDialog, RocketDetail, RocketGallery
   pages/                 file-based routes: index.vue, rockets/[id].vue, [...path].vue (404)
 ```
 
@@ -107,20 +109,31 @@ props, emit events and never call the API.
   it can be formatted as currency (`$52M`).
 - **Country** is shown as flag + name + code, e.g. "United States (USA)", from
   the country list in `src/constants/countries.ts`.
+- **Gallery photos.** Launch Library has one image per rocket, so the detail
+  gallery adds photos from the Wikipedia article on the rocket family (Falcon 1,
+  Falcon 9, Falcon Heavy, Starship, Super Heavy). Only JPEG photos are used
+  (no logos, patches, diagrams, 3D models or portraits), at most 8, with the
+  API image first. Each article is fetched once and cached in the store. Every
+  Wikipedia photo shows its caption and a link to its Wikimedia Commons page
+  (required by their licences). If Wikipedia cannot be reached, or a photo fails
+  to load, the gallery shows what did load; rockets added in the app show only
+  their own image.
 - **Images** time out after 15 s and fall back to the placeholder, so a stalled
   image host never leaves a spinner running forever.
 
 ## Tests
 
-`npm run test` runs 67 tests (Vitest + Vue Test Utils):
+`npm run test` runs 91 tests (Vitest + Vue Test Utils):
 - `rocketMapper`: null handling, cost parsing, local rocket creation
 - `format`: currency, dates, countries, fallbacks
 - `rocketStatus` and `detectRocketType`: status rules and rocket type detection
-- `image`: optional image proxy URL building
+- `image`: optional image proxy URL building (Wikimedia photos are never proxied)
+- `rocketGallery`: article per rocket, photo filter, gallery order and limit
 - `http`: URL building and error mapping (404, 429, 5xx, network, abort)
 - `rockets` store: search, status, country, year, cost and type filters, sorting both ways, fetch status changes, retry, abort,
   adding rockets, detail look-up order (list → cache → API, local ids)
 - `RocketCard`: a chip for every status, the flag and cost next to it, and a missing country or cost
+- `RocketGallery`: counter, thumbnails, arrow keys with wrap-around, failed photos left out, single photo
 - `RocketDetail`: renders all fields, and never shows `null` / `NaN` / `Invalid Date`
 - `ScrollToTopButton`: hidden at the top, shown after scrolling down, scrolls to the top, removes its scroll listener
 - `router/scroll`: the first load or a reload starts at the top, Back/Forward keeps the saved spot
@@ -134,6 +147,8 @@ props, emit events and never call the API.
   rebuild. Images then load through the public weserv.nl proxy, which also
   resizes them to 800 px wide. This is off by default so images load straight
   from the API's URLs.
+- Gallery photos come from Wikipedia at run time, so they can change when the
+  articles change.
 
 ## Screenshots
 

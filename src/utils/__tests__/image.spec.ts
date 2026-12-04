@@ -17,4 +17,9 @@ describe('resolveImageUrl', () => {
     expect(resolveImageUrl(null, PROXY)).toBeNull()
     expect(resolveImageUrl('data:image/png;base64,AAAA', PROXY)).toBe('data:image/png;base64,AAAA')
   })
+
+  it('loads Wikimedia photos directly, even with a proxy', () => {
+    const photo = 'https://upload.wikimedia.org/wikipedia/en/2/26/Falcon_1_Flight.jpg'
+    expect(resolveImageUrl(photo, PROXY)).toBe(photo)
+  })
 })

@@ -11,12 +11,15 @@
 import { computed, reactive, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getRocketById, getRockets } from '@/api/rockets'
+import { getArticlePhotos } from '@/api/wikipedia'
 import { ApiError, toErrorMessage } from '@/api/http'
 import { createLocalRocket, isLocalRocketId } from '@/utils/rocketMapper'
 import { getStatusFilterValue } from '@/utils/rocketStatus'
 import { yearOf } from '@/utils/format'
+import { buildGallery, MAX_GALLERY_PHOTOS, wikipediaArticlesFor } from '@/utils/rocketGallery'
 import { COST_RANGE_MAX, COST_RANGE_MIN } from '@/types/rocket'
 import type { NewRocketInput, RequestStatus, Rocket, RocketFilters } from '@/types/rocket'
+import type { RocketPhoto } from '@/types/photo'
 
 const MILLION = 1_000_000
 
@@ -139,6 +142,8 @@ export const useRocketsStore = defineStore('rockets', () => {
   const apiRockets = ref<Rocket[]>([])
   const localRockets = ref<Rocket[]>([])
   const detailCache = ref<Record<string, Rocket>>({})
+  /** Gallery photos per Wikipedia article (several rockets share one). */
+  const articlePhotos = ref<Record<string, RocketPhoto[]>>({})
 
   const listStatus = ref<RequestStatus>('idle')
   const listError = ref<string | null>(null)
@@ -239,6 +244,30 @@ export const useRocketsStore = defineStore('rockets', () => {
     return rocket
   }
 
+  /** Detail gallery: the rocket's own image, then its Wikipedia photos once loaded. */
+  function galleryFor (rocket: Rocket): RocketPhoto[] {
+    const extra = wikipediaArticlesFor(rocket).flatMap(article => articlePhotos.value[article] ?? [])
+    return buildGallery(rocket, extra)
+  }
+
+  /**
+   * Loads the extra gallery photos (each article once). The next article is
+   * only fetched when the gallery is still short. Failures are not shown: the
+   * gallery then simply has the rocket's own image.
+   */
+  async function fetchGalleryPhotos (rocket: Rocket, { signal }: { signal?: AbortSignal } = {}) {
+    for (const article of wikipediaArticlesFor(rocket)) {
+      if (galleryFor(rocket).length >= MAX_GALLERY_PHOTOS) return
+      if (articlePhotos.value[article]) continue
+      try {
+        articlePhotos.value[article] = await getArticlePhotos(article, signal)
+      } catch (error) {
+        if (isAbort(error)) return
+        console.warn(`Could not load photos for `, error)
+      }
+    }
+  }
+
   function resetFilters () {
     Object.assign(filters, createDefaultFilters())
   }
@@ -264,9 +293,11 @@ export const useRocketsStore = defineStore('rockets', () => {
     sidebarFilterCount,
     countryCodes,
     getById,
+    galleryFor,
     // actions
     fetchRockets,
     fetchRocketById,
+    fetchGalleryPhotos,
     addRocket,
     resetFilters,
     resetSidebarFilters,

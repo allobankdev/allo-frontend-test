@@ -37,6 +37,7 @@
 
     <RocketDetail
       v-else-if="rocket"
+      :photos="store.galleryFor(rocket)"
       :rocket="rocket"
     />
 
@@ -76,13 +77,25 @@
   // this page stays mounted (Vue Router reuses the component).
   watch(() => route.params.id, id => loadRocket(id), { immediate: true })
 
+  // Extra gallery photos, once the rocket is known (and again for another rocket).
+  let photosController: AbortController | null = null
+  watch(() => rocket.value?.id, () => {
+    photosController?.abort()
+    if (!rocket.value) return
+    photosController = new AbortController()
+    store.fetchGalleryPhotos(rocket.value, { signal: photosController.signal })
+  }, { immediate: true })
+
   // Show the rocket's name in the browser tab once it is known.
   watch(rocket, value => {
     if (value) document.title = `${value.name} · ${APP_TITLE}`
   }, { immediate: true })
 
   // Lifecycle: cancel a request that is still running when the user leaves.
-  onBeforeUnmount(() => controller?.abort())
+  onBeforeUnmount(() => {
+    controller?.abort()
+    photosController?.abort()
+  })
 
   // Go back in history when we came from the list (keeps its ?q= filter and
   // scroll position); fall back to the list for direct visits.

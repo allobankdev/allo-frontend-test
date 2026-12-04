@@ -3,15 +3,20 @@ import { createPinia, setActivePinia } from 'pinia'
 import { applyFilters, countSidebarFilters, createDefaultFilters, useRocketsStore } from '@/stores/rockets'
 import { ApiError } from '@/api/http'
 import { getRocketById, getRockets } from '@/api/rockets'
+import { getArticlePhotos } from '@/api/wikipedia'
 import type { Rocket, RocketFilters } from '@/types/rocket'
 
 vi.mock('@/api/rockets', () => ({
   getRockets: vi.fn(),
   getRocketById: vi.fn(),
 }))
+vi.mock('@/api/wikipedia', () => ({
+  getArticlePhotos: vi.fn(),
+}))
 
 const mockedGetRockets = vi.mocked(getRockets)
 const mockedGetRocketById = vi.mocked(getRocketById)
+const mockedGetArticlePhotos = vi.mocked(getArticlePhotos)
 
 function makeRocket (overrides: Partial<Rocket>): Rocket {
   return {
@@ -257,5 +262,57 @@ describe('useRocketsStore', () => {
       expect(store.detailNotFound).toBe(false)
       expect(store.detailError).toBe('slow down')
     })
+  })
+})
+
+describe('gallery photos', () => {
+  const wiki = (src: string) => ({ src, caption: null, credit: { label: 'Wikimedia Commons', url: `https://w/${src}` } })
+
+  it('starts with the rocket image and adds the article photos once loaded', async () => {
+    mockedGetArticlePhotos.mockResolvedValue([wiki('a'), wiki('b')])
+    const store = useRocketsStore()
+    const rocket = { ...falcon1, imageUrl: 'own' }
+
+    expect(store.galleryFor(rocket).map(p => p.src)).toEqual(['own'])
+    await store.fetchGalleryPhotos(rocket)
+
+    expect(mockedGetArticlePhotos).toHaveBeenCalledWith('Falcon_1', undefined)
+    expect(store.galleryFor(rocket).map(p => p.src)).toEqual(['own', 'a', 'b'])
+  })
+
+  it('loads each article once, even for several rockets of the same family', async () => {
+    mockedGetArticlePhotos.mockResolvedValue([wiki('a')])
+    const store = useRocketsStore()
+
+    await store.fetchGalleryPhotos(falcon9)
+    await store.fetchGalleryPhotos(makeRocket({ id: '14', name: 'Falcon 9 v1.0' }))
+
+    expect(mockedGetArticlePhotos).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses the next article only while the gallery is short', async () => {
+    mockedGetArticlePhotos.mockImplementation(async article =>
+      article === 'SpaceX_Super_Heavy' ? [wiki('sh1')] : [wiki('ss1'), wiki('ss2')])
+    const store = useRocketsStore()
+    const superHeavy = makeRocket({ id: '463', name: 'Super Heavy Prototype', imageUrl: 'own' })
+
+    await store.fetchGalleryPhotos(superHeavy)
+
+    expect(mockedGetArticlePhotos.mock.calls.map(call => call[0])).toEqual(['SpaceX_Super_Heavy', 'SpaceX_Starship'])
+    expect(store.galleryFor(superHeavy).map(p => p.src)).toEqual(['own', 'sh1', 'ss1', 'ss2'])
+  })
+
+  it('keeps the single image when Wikipedia fails, and makes no request for local rockets', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mockedGetArticlePhotos.mockRejectedValue(new ApiError('network', 'offline'))
+    const store = useRocketsStore()
+    const rocket = { ...falcon1, imageUrl: 'own' }
+
+    await store.fetchGalleryPhotos(rocket)
+    expect(store.galleryFor(rocket).map(p => p.src)).toEqual(['own'])
+
+    mockedGetArticlePhotos.mockClear()
+    await store.fetchGalleryPhotos(garuda)
+    expect(mockedGetArticlePhotos).not.toHaveBeenCalled()
   })
 })

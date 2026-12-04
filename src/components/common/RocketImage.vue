@@ -58,6 +58,11 @@
     cover: true,
   })
 
+  const emit = defineEmits<{
+    /** The image could not be shown (error or timeout); the placeholder is on screen. */
+    failed: []
+  }>()
+
   // Goes through the optional image proxy (see IMAGE_PROXY_URL in config.ts).
   const imageUrl = computed(() => resolveImageUrl(props.src))
 
@@ -71,14 +76,17 @@
   // v-img loads lazily, so the timer starts when loading actually begins.
   function startLoadTimer () {
     clearLoadTimer()
-    loadTimer = setTimeout(() => {
-      failed.value = true
-    }, LOAD_TIMEOUT_MS)
+    loadTimer = setTimeout(markFailed, LOAD_TIMEOUT_MS)
+  }
+
+  function markFailed () {
+    failed.value = true
+    emit('failed')
   }
 
   function onError () {
     clearLoadTimer()
-    failed.value = true
+    markFailed()
   }
 
   // The same component can be reused for another rocket (e.g. moving between
