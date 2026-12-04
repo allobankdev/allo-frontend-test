@@ -1,13 +1,32 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { fetchRocket, fetchRockets } from '@/services/rocketApi'
 import type { LoadStatus, Rocket, RocketInput } from '@/types/rocket'
 
+const STORAGE_KEY = 'spacex-local-rockets'
+
+function loadLocalRockets (): Rocket[] {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]')
+    return Array.isArray(saved) ? saved : []
+  } catch {
+    return []
+  }
+}
+
 export const useRocketStore = defineStore('rockets', () => {
   const remoteRockets = ref<Rocket[]>([])
-  const localRockets = ref<Rocket[]>([])
+  const localRockets = ref<Rocket[]>(loadLocalRockets())
   const status = ref<LoadStatus>('idle')
   const error = ref<string | null>(null)
+
+  watch(localRockets, value => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(value))
+    } catch {
+      // storage unavailable or full: rockets stay in memory only
+    }
+  }, { deep: true })
 
   const rockets = computed(() => [...localRockets.value, ...remoteRockets.value])
 
