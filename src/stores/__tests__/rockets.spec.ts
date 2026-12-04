@@ -284,10 +284,21 @@ describe('gallery photos', () => {
     mockedGetArticlePhotos.mockResolvedValue([wiki('a')])
     const store = useRocketsStore()
 
-    await store.fetchGalleryPhotos(falcon9)
-    await store.fetchGalleryPhotos(makeRocket({ id: '14', name: 'Falcon 9 v1.0' }))
+    await store.fetchGalleryPhotos({ ...falcon9, imageUrl: 'own' })
+    await store.fetchGalleryPhotos(makeRocket({ id: '14', name: 'Falcon 9 v1.0', imageUrl: 'own' }))
 
     expect(mockedGetArticlePhotos).toHaveBeenCalledTimes(1)
+  })
+
+  it('adds no photos to a rocket without its own image, so the detail keeps the placeholder', async () => {
+    mockedGetArticlePhotos.mockResolvedValue([wiki('a')])
+    const store = useRocketsStore()
+    const starshipV3 = makeRocket({ id: '600', name: 'Starship V3', imageUrl: null })
+
+    await store.fetchGalleryPhotos(starshipV3)
+
+    expect(mockedGetArticlePhotos).not.toHaveBeenCalled()
+    expect(store.galleryFor(starshipV3)).toEqual([])
   })
 
   it('uses the next article only while the gallery is short', async () => {

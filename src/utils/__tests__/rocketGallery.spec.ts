@@ -15,11 +15,15 @@ describe('wikipediaArticlesFor', () => {
     ['Super Heavy Prototype', ['SpaceX_Super_Heavy', 'SpaceX_Starship']],
     ['Electron', []],
   ])('%s → %j', (name, articles) => {
-    expect(wikipediaArticlesFor({ name, isLocal: false })).toEqual(articles)
+    expect(wikipediaArticlesFor({ name, isLocal: false, imageUrl: 'https://x/own.jpg' })).toEqual(articles)
   })
 
   it('has no article for rockets added in the app', () => {
-    expect(wikipediaArticlesFor({ name: 'Falcon 9 copy', isLocal: true })).toEqual([])
+    expect(wikipediaArticlesFor({ name: 'Falcon 9 copy', isLocal: true, imageUrl: 'https://x/own.jpg' })).toEqual([])
+  })
+
+  it('has no article for a rocket without its own image, so it keeps the placeholder', () => {
+    expect(wikipediaArticlesFor({ name: 'Starship V3', isLocal: false, imageUrl: null })).toEqual([])
   })
 })
 

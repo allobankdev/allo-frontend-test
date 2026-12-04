@@ -116,14 +116,15 @@ props, emit events and never call the API.
   API image first. Each article is fetched once and cached in the store. Every
   Wikipedia photo shows its caption and a link to its Wikimedia Commons page
   (required by their licences). If Wikipedia cannot be reached, or a photo fails
-  to load, the gallery shows what did load; rockets added in the app show only
-  their own image.
+  to load, the gallery shows what did load. Rockets added in the app show only
+  their own image, and a rocket with no API image (Starship V3) keeps the
+  "No image available" placeholder, as on its card, instead of photos of another rocket.
 - **Images** time out after 15 s and fall back to the placeholder, so a stalled
   image host never leaves a spinner running forever.
 
 ## Tests
 
-`npm run test` runs 91 tests (Vitest + Vue Test Utils):
+`npm run test` runs 93 tests (Vitest + Vue Test Utils):
 - `rocketMapper`: null handling, cost parsing, local rocket creation
 - `format`: currency, dates, countries, fallbacks
 - `rocketStatus` and `detectRocketType`: status rules and rocket type detection

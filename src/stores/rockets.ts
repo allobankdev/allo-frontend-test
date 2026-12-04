@@ -263,7 +263,7 @@ export const useRocketsStore = defineStore('rockets', () => {
         articlePhotos.value[article] = await getArticlePhotos(article, signal)
       } catch (error) {
         if (isAbort(error)) return
-        console.warn(`Could not load photos for `, error)
+        console.warn(`Could not load photos for ${article}`, error)
       }
     }
   }

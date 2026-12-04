@@ -14,10 +14,12 @@ export const MAX_GALLERY_PHOTOS = 8
 /**
  * Wikipedia articles for a rocket, most specific first. The next article is
  * only used when the first has too few photos. Rockets added in the app have
- * no article: their photos would show a different rocket.
+ * no article: their photos would show a different rocket. A rocket without an
+ * image of its own has none either: it keeps the "no image" placeholder, as on
+ * its card (e.g. Starship V3, which has not flown yet).
  */
-export function wikipediaArticlesFor (rocket: Pick<Rocket, 'name' | 'isLocal'>): string[] {
-  if (rocket.isLocal) return []
+export function wikipediaArticlesFor (rocket: Pick<Rocket, 'name' | 'isLocal' | 'imageUrl'>): string[] {
+  if (rocket.isLocal || !rocket.imageUrl) return []
   const name = rocket.name.toLowerCase()
   if (name.includes('falcon heavy')) return ['Falcon_Heavy']
   if (/falcon 1(\D|$)/.test(name)) return ['Falcon_1']
