@@ -1,14 +1,15 @@
 <template>
-  <div
-    v-if="status === 'loading' || status === 'idle'"
-    class="d-flex justify-center py-12"
-  >
-    <v-progress-circular
-      aria-label="Loading"
-      indeterminate
-      size="48"
-    />
-  </div>
+  <template v-if="status === 'loading' || status === 'idle'">
+    <slot name="loading">
+      <div class="d-flex justify-center py-12">
+        <v-progress-circular
+          aria-label="Loading"
+          indeterminate
+          size="48"
+        />
+      </div>
+    </slot>
+  </template>
 
   <v-alert
     v-else-if="status === 'error'"

@@ -40,6 +40,7 @@ export const useRocketStore = defineStore('rockets', () => {
       launchCost: input.launchCost,
       country: input.country.trim() || null,
       maidenFlight: input.maidenFlight || null,
+      active: input.active,
       isLocal: true,
     })
   }

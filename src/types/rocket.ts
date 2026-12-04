@@ -6,6 +6,7 @@ export interface Rocket {
   launchCost: number | null
   country: string | null
   maidenFlight: string | null
+  active: boolean | null
   isLocal: boolean
 }
 
@@ -16,6 +17,7 @@ export interface RocketInput {
   launchCost: number | null
   country: string
   maidenFlight: string
+  active: boolean | null
 }
 
 export type LoadStatus = 'idle' | 'loading' | 'error' | 'success'

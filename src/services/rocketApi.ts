@@ -17,6 +17,7 @@ interface ApiRocket {
   image_url: string | null
   launch_cost: string | null
   maiden_flight: string | null
+  active: boolean | null
   manufacturer: { country_code: string | null } | null
 }
 
@@ -34,6 +35,7 @@ function toRocket (raw: ApiRocket): Rocket {
     launchCost: Number.isFinite(cost) ? cost : null,
     country: raw.manufacturer?.country_code || null,
     maidenFlight: raw.maiden_flight || null,
+    active: raw.active ?? null,
     isLocal: false,
   }
 }

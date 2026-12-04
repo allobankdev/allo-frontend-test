@@ -1,14 +1,17 @@
 <template>
   <v-dialog
     v-model="open"
+    :fullscreen="mobile"
     max-width="520"
+    scrollable
   >
     <v-card title="Add rocket">
-      <v-form
-        ref="form"
-        @submit.prevent="submit"
-      >
-        <v-card-text>
+      <v-card-text>
+        <v-form
+          id="rocket-form"
+          ref="form"
+          @submit.prevent="submit"
+        >
           <v-text-field
             v-model="fields.name"
             label="Name"
@@ -40,30 +43,44 @@
             label="First flight"
             type="date"
           />
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn @click="open = false">
-            Cancel
-          </v-btn>
-          <v-btn
-            color="primary"
-            type="submit"
-            variant="flat"
-          >
-            Add
-          </v-btn>
-        </v-card-actions>
-      </v-form>
+          <v-select
+            v-model="fields.active"
+            :items="statusItems"
+            label="Status"
+          />
+        </v-form>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer />
+        <v-btn @click="open = false">
+          Cancel
+        </v-btn>
+        <v-btn
+          color="primary"
+          form="rocket-form"
+          type="submit"
+          variant="flat"
+        >
+          Add
+        </v-btn>
+      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script lang="ts" setup>
   import { reactive, ref, watch } from 'vue'
+  import { useDisplay } from 'vuetify'
   import type { RocketInput } from '@/types/rocket'
 
   type Fields = Omit<RocketInput, 'launchCost'> & { launchCost: number | string }
+  const statusItems = [
+    { title: 'Unknown', value: null },
+    { title: 'Active', value: true },
+    { title: 'Retired', value: false },
+  ]
+
+  const { mobile } = useDisplay()
 
   const open = defineModel<boolean>({ required: true })
   const emit = defineEmits<{ submit: [input: RocketInput] }>()
@@ -77,6 +94,7 @@
     launchCost: '',
     country: '',
     maidenFlight: '',
+    active: null,
   })
   const fields = reactive<Fields>(emptyFields())
 

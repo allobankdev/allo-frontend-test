@@ -6,23 +6,29 @@
     :height="height"
     :src="src ?? undefined"
   >
+    <template #placeholder>
+      <v-skeleton-loader
+        v-if="src"
+        class="fill-height"
+        height="100%"
+        type="image"
+      />
+      <div
+        v-else
+        class="d-flex align-center justify-center fill-height"
+      >
+        <v-icon
+          color="grey"
+          icon="mdi-rocket-launch-outline"
+          size="48"
+        />
+      </div>
+    </template>
     <template #error>
       <div class="d-flex align-center justify-center fill-height">
         <v-icon
           color="grey"
           icon="mdi-image-off-outline"
-          size="48"
-        />
-      </div>
-    </template>
-    <template
-      v-if="!src"
-      #default
-    >
-      <div class="d-flex align-center justify-center fill-height">
-        <v-icon
-          color="grey"
-          icon="mdi-rocket-launch-outline"
           size="48"
         />
       </div>

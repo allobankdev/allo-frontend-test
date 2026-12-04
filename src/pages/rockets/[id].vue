@@ -14,6 +14,27 @@
       :status="status"
       @retry="load"
     >
+      <template #loading>
+        <v-card aria-busy="true">
+          <v-row no-gutters>
+            <v-col
+              cols="12"
+              md="5"
+            >
+              <v-skeleton-loader
+                height="320"
+                type="image"
+              />
+            </v-col>
+            <v-col
+              cols="12"
+              md="7"
+            >
+              <v-skeleton-loader type="heading, paragraph, list-item-two-line, list-item-two-line, list-item-two-line" />
+            </v-col>
+          </v-row>
+        </v-card>
+      </template>
       <v-card v-if="rocket">
         <v-row no-gutters>
           <v-col
@@ -33,6 +54,14 @@
           >
             <v-card-title class="text-h5 text-wrap">
               {{ rocket.name }}
+              <v-chip
+                v-if="rocket.active !== null"
+                class="ml-2"
+                :color="rocket.active ? 'success' : 'grey'"
+                size="small"
+              >
+                {{ rocket.active ? 'Active' : 'Retired' }}
+              </v-chip>
             </v-card-title>
             <v-card-text>
               <p class="mb-4">

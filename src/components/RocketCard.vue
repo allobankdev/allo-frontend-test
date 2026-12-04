@@ -18,9 +18,19 @@
       >
         New
       </v-chip>
+      <v-chip
+        v-if="rocket.active !== null"
+        class="ml-2"
+        :color="rocket.active ? 'success' : 'grey'"
+        size="x-small"
+      >
+        {{ rocket.active ? 'Active' : 'Retired' }}
+      </v-chip>
     </v-card-title>
-    <v-card-text class="description">
-      {{ rocket.description || 'No description available.' }}
+    <v-card-text class="flex-grow-1">
+      <div class="description">
+        {{ rocket.description || 'No description available.' }}
+      </div>
     </v-card-text>
   </v-card>
 </template>
@@ -36,6 +46,7 @@
   display: -webkit-box;
   -webkit-line-clamp: 4;
   line-clamp: 4;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
