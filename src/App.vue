@@ -1,11 +1,16 @@
+
 <template>
-  <v-app>
-    <v-main>
-      <router-view />
-    </v-main>
-  </v-app>
+  <div class="app-shell">
+    <RouterView />
+  </div>
 </template>
 
-<script lang="ts" setup>
-  //
-</script>
+<style scoped>
+.app-shell {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+</style>

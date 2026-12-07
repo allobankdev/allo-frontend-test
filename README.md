@@ -77,3 +77,12 @@ You don’t need to worry about the detailed design, we’re not interested in y
 4.  Please complete the form to submit your technical test: [Click Here](https://forms.gle/YAbAQxPuJAdDYmRW7)
 
 Good luck with your assignment! Don't hesitate to contact us if you have any questions about the assignment process.
+
+
+
+## Solution Notes
+- Stack: Vue 3, Vue Router, Pinia, Vite
+- Run: `npm install` then `npm run dev`
+- Structure: `views/` (screens), `components/` (filter, form), `stores/` (state), `services/` (API calls), `router/`
+- Missing data (cost, first flight, image) falls back to placeholders on both screens
+- Locally added rockets live only in the store, since the API is read-only
