@@ -1,8 +1,14 @@
 <!-- Rocket list screen. -->
 <template>
-  <h1 class="text-h4 mb-6">
-    SpaceX rockets
-  </h1>
+  <div class="d-flex flex-wrap align-center ga-4 mb-6">
+    <h1 class="text-h4 flex-grow-1">
+      SpaceX rockets
+    </h1>
+    <AddRocketDialog
+      :families="store.families"
+      @save="addRocket"
+    />
+  </div>
 
   <AsyncState
     :status="store.status"
@@ -48,16 +54,35 @@
       </template>
     </v-empty-state>
   </AsyncState>
+
+  <v-snackbar
+    v-model="showAdded"
+    color="success"
+    timeout="3000"
+  >
+    {{ addedName }} was added.
+  </v-snackbar>
 </template>
 
 <script lang="ts" setup>
-  import { onMounted } from 'vue'
+  import { onMounted, ref } from 'vue'
   import { useRocketStore } from '@/stores/rockets'
+  import type { NewRocket } from '@/types/rocket'
 
   const store = useRocketStore()
+  const showAdded = ref(false)
+  const addedName = ref('')
 
   // Load when the screen opens. The store skips the request if the list is already loaded.
   onMounted(() => {
     store.load()
   })
+
+  function addRocket (newRocket: NewRocket) {
+    const rocket = store.addRocket(newRocket)
+    // Clear the filter so the new rocket, first in the list, is visible.
+    store.clearFilter()
+    addedName.value = rocket.name
+    showAdded.value = true
+  }
 </script>
