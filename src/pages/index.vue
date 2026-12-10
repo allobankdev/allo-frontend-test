@@ -11,9 +11,19 @@
     error-title="Could not load the rockets"
     @retry="store.load"
   >
-    <v-row>
+    <RocketFilters
+      v-model:search="store.filter.search"
+      v-model:family="store.filter.family"
+      :families="store.families"
+    />
+
+    <p class="my-4 text-medium-emphasis">
+      Showing {{ store.filteredRockets.length }} of {{ store.rockets.length }} rockets
+    </p>
+
+    <v-row v-if="store.filteredRockets.length > 0">
       <v-col
-        v-for="rocket in store.rockets"
+        v-for="rocket in store.filteredRockets"
         :key="rocket.id"
         cols="12"
         sm="6"
@@ -22,6 +32,21 @@
         <RocketCard :rocket="rocket" />
       </v-col>
     </v-row>
+
+    <v-empty-state
+      v-else
+      icon="mdi-magnify-remove-outline"
+      title="No rockets match your filters"
+    >
+      <template #actions>
+        <v-btn
+          variant="outlined"
+          @click="store.clearFilter"
+        >
+          Clear filters
+        </v-btn>
+      </template>
+    </v-empty-state>
   </AsyncState>
 </template>
 

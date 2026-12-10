@@ -125,3 +125,26 @@ describe('getById', () => {
     expect(useRocketStore().getById('999')).toBeUndefined()
   })
 })
+
+describe('filter', () => {
+  it('filters the list and clears back to everything', async () => {
+    fetchRocketsMock.mockResolvedValue([falcon9])
+    const store = useRocketStore()
+    await store.load()
+    store.addRocket(newRocket)
+
+    store.filter.search = 'falcon'
+    expect(store.filteredRockets.map(rocket => rocket.id)).toEqual(['164'])
+
+    store.clearFilter()
+    expect(store.filteredRockets.map(rocket => rocket.id)).toEqual(['local-1', '164'])
+  })
+
+  it('lists the families of loaded rockets', async () => {
+    fetchRocketsMock.mockResolvedValue([falcon9])
+    const store = useRocketStore()
+    await store.load()
+
+    expect(store.families).toEqual(['Falcon'])
+  })
+})
