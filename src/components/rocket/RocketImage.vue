@@ -3,7 +3,7 @@
     v-if="src && !failed"
     :alt="alt"
     :aspect-ratio="aspectRatio"
-    class="bg-grey-darken-4"
+    class="bg-grey-lighten-3"
     cover
     :src="src"
     @error="failed = true"
@@ -11,7 +11,7 @@
     <template #placeholder>
       <div class="d-flex align-center justify-center fill-height">
         <v-progress-circular 
-          color="grey-lighten-1"
+          color="grey"
           indeterminate
         />
       </div>
@@ -22,7 +22,7 @@
     v-else
     :aria-label="`No image available for ${alt}`"
     :aspect-ratio="aspectRatio"
-    class="bg-grey-darken-4"
+    class="bg-grey-lighten-3"
     role="img"
   >
     <div class="d-flex flex-column align-center justify-center fill-height text-medium-emphasis">
