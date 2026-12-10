@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, fetchRocket, fetchRockets, toRocket } from '@/api/rockets'
+import { ApiError, errorMessage, fetchRocket, fetchRockets, toRocket } from '@/api/rockets'
 import type { ApiLauncher } from '@/types/rocket'
 
 function launcher (overrides: Partial<ApiLauncher> = {}): ApiLauncher {
@@ -108,5 +108,14 @@ describe('fetchRocket', () => {
     mockFetch(404, { detail: 'No LauncherConfig matches the given query.' })
 
     await expect(fetchRocket('999999')).rejects.toMatchObject({ status: 404 })
+  })
+})
+
+describe('errorMessage', () => {
+  it('explains each kind of failure', () => {
+    expect(errorMessage(new ApiError(404))).toMatch(/not found/i)
+    expect(errorMessage(new ApiError(429))).toMatch(/too many requests/i)
+    expect(errorMessage(new ApiError(500))).toMatch(/status 500/)
+    expect(errorMessage(new TypeError('Failed to fetch'))).toMatch(/could not reach/i)
   })
 })

@@ -43,3 +43,6 @@ export interface Rocket {
   /** Date of the first flight, `YYYY-MM-DD`. */
   firstFlight: string | null
 }
+
+/** What the user fills in to add a rocket; the store gives it an ID. */
+export type NewRocket = Omit<Rocket, 'id'>

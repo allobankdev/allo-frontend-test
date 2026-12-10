@@ -38,6 +38,21 @@ export async function fetchRocket (id: string, signal?: AbortSignal): Promise<Ro
   return toRocket(launcher)
 }
 
+/** Turns any error from these functions into a message for the user. */
+export function errorMessage (error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 404) {
+      return 'This rocket was not found.'
+    }
+    if (error.status === 429) {
+      return 'Too many requests to the rocket API. Please wait a moment and try again.'
+    }
+    return `The rocket API returned an error (status ${error.status}).`
+  }
+  // fetch rejects with a TypeError when the network is down or the request is blocked.
+  return 'Could not reach the rocket API. Check your connection and try again.'
+}
+
 /** Converts the API's launcher into a `Rocket`, keeping missing values as `null`. */
 export function toRocket (launcher: ApiLauncher): Rocket {
   return {
