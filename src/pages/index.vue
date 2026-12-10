@@ -1,34 +1,25 @@
 <template>
   <main class="catalogue">
-    <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Launch Index home">
-        <span class="wordmark__name">
-          <img
-            class="wordmark__logo"
-            src="https://www.allobank.com/assets/logo-allo.png"
-            alt="Allobank"
-          />
-          <span class="wordmark__assessment">frontend assessment</span>
-        </span>
-      </a>
-      <span class="site-header__edition"
-        >SPACEX <span aria-hidden="true">/</span> CATALOGUE</span
-      >
-    </header>
+    <SiteHeader edition="CATALOGUE" />
 
-    <section class="intro" aria-labelledby="page-title">
-      <p class="eyebrow">VEHICLE ARCHIVE <span>—</span> 2026</p>
+    <section
+      class="intro"
+      aria-labelledby="page-title"
+    >
+      <p class="eyebrow">
+        VEHICLE ARCHIVE <span>—</span> 2026
+      </p>
       <div class="intro__content">
-        <h1 id="page-title">Built to<br /><em>leave Earth.</em></h1>
+        <h1 id="page-title">
+          Built to<br><em>leave Earth.</em>
+        </h1>
         <div class="intro__aside">
           <p>
             A closer look at the launch vehicles that carry people, cargo, and
             ambition beyond our atmosphere.
           </p>
           <span class="intro__count">
-            <template v-if="status === 'success'"
-              >{{ rockets.length }} VEHICLES</template
-            >
+            <template v-if="status === 'success'">{{ rockets.length }} VEHICLES</template>
             <template v-else>SPACE X COLLECTION</template>
           </span>
         </div>
@@ -40,13 +31,17 @@
       </div>
     </section>
 
-    <section class="fleet" aria-label="SpaceX rocket collection">
-      <div v-if="status === 'success'" class="fleet-toolbar">
+    <section
+      class="fleet"
+      aria-label="SpaceX rocket collection"
+    >
+      <div
+        v-if="status === 'success'"
+        class="fleet-toolbar"
+      >
         <div class="fleet-toolbar__summary">
           <p>THE COLLECTION</p>
-          <span
-            >{{ filteredRockets.length }} OF {{ rockets.length }} VEHICLES</span
-          >
+          <span>{{ filteredRockets.length }} OF {{ rockets.length }} VEHICLES</span>
         </div>
         <div class="fleet-toolbar__actions">
           <label class="fleet-search">
@@ -56,7 +51,7 @@
               type="search"
               aria-label="Filter rockets by name, description, or country"
               placeholder="Name, description, country"
-            />
+            >
           </label>
           <button
             type="button"
@@ -86,16 +81,29 @@
         </div>
       </div>
 
-      <div v-else-if="status === 'error'" class="request-state" role="alert">
-        <p class="eyebrow">CONNECTION INTERRUPTED</p>
+      <div
+        v-else-if="status === 'error'"
+        class="request-state"
+        role="alert"
+      >
+        <p class="eyebrow">
+          CONNECTION INTERRUPTED
+        </p>
         <h2>The fleet isn’t available right now.</h2>
         <p>{{ errorMessage }}</p>
-        <button type="button" class="retry-button" @click="fetchRockets">
+        <button
+          type="button"
+          class="retry-button"
+          @click="fetchRockets"
+        >
           Try again <span aria-hidden="true">↗</span>
         </button>
       </div>
 
-      <div v-else-if="filteredRockets.length" class="rocket-grid">
+      <div
+        v-else-if="filteredRockets.length"
+        class="rocket-grid"
+      >
         <RocketCard
           v-for="(rocket, index) in filteredRockets"
           :key="rocket.id"
@@ -109,13 +117,21 @@
         class="request-state"
         role="status"
       >
-        <p class="eyebrow">NO MATCHES</p>
+        <p class="eyebrow">
+          NO MATCHES
+        </p>
         <h2>Nothing in the collection matches “{{ searchQuery.trim() }}”.</h2>
         <p>Try a different name, description, or country code.</p>
       </div>
 
-      <div v-else class="request-state" role="status">
-        <p class="eyebrow">NO VEHICLES FOUND</p>
+      <div
+        v-else
+        class="request-state"
+        role="status"
+      >
+        <p class="eyebrow">
+          NO VEHICLES FOUND
+        </p>
         <h2>The collection is empty.</h2>
         <p>There are no SpaceX vehicles to show at the moment.</p>
       </div>
@@ -127,7 +143,10 @@
       <span>THE FULL COLLECTION</span>
     </footer>
 
-    <AddRocketDialog v-model="isAddDialogOpen" @save="addRocket" />
+    <AddRocketDialog
+      v-model="isAddDialogOpen"
+      @save="addRocket"
+    />
   </main>
 </template>
 
@@ -179,79 +198,11 @@ onMounted(() => {
   color: var(--allo-ink);
 }
 
-.site-header,
-.site-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--allo-border);
-}
-
-.site-header {
-  min-height: 3.75rem;
-  flex: 0 0 auto;
-  gap: 1rem;
-}
-
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-  color: inherit;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  text-decoration: none;
-}
-
-.wordmark__name {
-  display: inline-flex;
-  align-items: flex-end;
-  flex-wrap: nowrap;
-  gap: 0.45rem;
-}
-
-.wordmark__logo {
-  display: block;
-  width: auto;
-  height: 1.55rem;
-  object-fit: contain;
-}
-
-.wordmark__assessment {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  font-size: clamp(0.75rem, 1vw, 0.85rem);
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.site-header__edition,
 .eyebrow,
 .intro__rule,
 .site-footer {
   font-size: 0.58rem;
   letter-spacing: 0.12em;
-}
-
-.site-header__edition {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  gap: 0.5rem;
-  padding: 0.42rem 0.75rem;
-  border: 1px solid var(--allo-border);
-  border-radius: 999px;
-  color: var(--allo-muted);
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-
-  span {
-    color: var(--allo-yellow);
-  }
 }
 
 .intro {
@@ -535,8 +486,11 @@ onMounted(() => {
 }
 
 .site-footer {
+  display: flex;
   min-height: 2.5rem;
   flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
   margin-top: auto;
   border-top: 1px solid var(--allo-border);
   border-bottom: 0;
@@ -554,39 +508,6 @@ onMounted(() => {
     height: auto;
     min-height: 100vh;
     overflow: visible;
-  }
-
-  .site-header {
-    min-height: auto;
-    align-items: flex-start;
-    flex-wrap: nowrap;
-    gap: 0.75rem;
-    padding: 0.65rem 0;
-  }
-
-  .wordmark {
-    width: auto;
-    flex: 0 1 auto;
-  }
-
-  .wordmark__name {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-
-  .wordmark__logo {
-    height: 1.3rem;
-  }
-
-  .wordmark__assessment {
-    font-size: 0.68rem;
-  }
-
-  .site-header__edition {
-    margin-left: auto;
-    padding: 0.35rem 0.5rem;
-    font-size: 0.5rem;
   }
 
   .intro {
@@ -664,6 +585,7 @@ onMounted(() => {
   }
 
   .fleet-toolbar__actions {
+    flex: 1;
     min-width: 0;
     gap: 0.45rem;
   }
