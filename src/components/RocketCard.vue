@@ -55,9 +55,15 @@
     color: inherit;
     text-decoration: none;
 
+    &:hover > article,
+    &:focus-visible > article {
+      border-color: var(--allo-yellow);
+      box-shadow: 0 8px 20px rgb(23 23 23 / 7%);
+    }
+
     &:focus-visible {
-      outline: 2px solid #bb5538;
-      outline-offset: 4px;
+      outline: 2px solid var(--allo-amber);
+      outline-offset: 3px;
     }
 
     > article {
@@ -65,7 +71,11 @@
       grid-template-columns: minmax(5.5rem, 0.8fr) minmax(0, 1.5fr);
       min-height: 5rem;
       height: 100%;
-      border-bottom: 1px solid #d8d6cf;
+      overflow: hidden;
+      border: 1px solid var(--allo-border);
+      border-radius: 0.85rem;
+      background: var(--allo-surface);
+      transition: border-color 160ms ease, box-shadow 160ms ease;
     }
   }
 
@@ -73,7 +83,7 @@
     position: relative;
     overflow: hidden;
     min-height: 5rem;
-    background: #e6e3dc;
+    background: var(--allo-surface-soft);
 
     img {
       display: block;
@@ -93,7 +103,7 @@
     width: 100%;
     height: 100%;
     place-items: center;
-    color: #77766f;
+    color: var(--allo-muted);
     font-size: 0.65rem;
     letter-spacing: 0.14em;
   }
@@ -107,8 +117,8 @@
     height: 1.4rem;
     place-items: center;
     border-radius: 50%;
-    background: #f7f6f1;
-    color: #252722;
+    background: var(--allo-yellow);
+    color: var(--allo-ink);
     font-size: 0.7rem;
     font-variant-numeric: tabular-nums;
   }
@@ -124,7 +134,7 @@
       display: -webkit-box;
       overflow: hidden;
       margin: 0.15rem 0 0;
-      color: #676861;
+      color: var(--allo-muted);
       font-size: 0.65rem;
       line-height: 1.25;
       -webkit-box-orient: vertical;
@@ -152,7 +162,7 @@
   .rocket-card__maker {
     display: block;
     margin-bottom: 0.2rem;
-    color: #bb5538;
+    color: var(--allo-amber);
     font-size: 0.52rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;

@@ -6,14 +6,9 @@
         to="/"
         aria-label="Launch Index home"
       >
-        <span
-          class="wordmark__mark"
-          aria-hidden="true"
-        >L</span>
-        <span>LAUNCH<br>INDEX</span>
+        <span class="wordmark__name"><span>Launch</span> Index</span>
       </RouterLink>
-      <span class="site-header__note">AN OPEN ARCHIVE OF SPACEFLIGHT</span>
-      <span class="site-header__edition">SPACEX&nbsp; / &nbsp;VEHICLE FILE</span>
+      <span class="site-header__edition">SPACEX <span aria-hidden="true">/</span> VEHICLE FILE</span>
     </header>
 
     <nav
@@ -152,8 +147,14 @@
   const displayName = computed(() => rocket.value?.full_name || rocket.value?.name || 'Unnamed rocket')
   const entryLabel = computed(() => rocket.value && rocket.value.id < 0 ? 'LOCAL ENTRY' : 'SPACEX VEHICLE')
   const launchCost = computed(() => {
-    const cost = rocket.value?.launch_cost
-    return typeof cost === 'number' && Number.isFinite(cost)
+    const rawCost = rocket.value?.launch_cost
+    const cost = typeof rawCost === 'number'
+      ? rawCost
+      : typeof rawCost === 'string' && rawCost.trim()
+        ? Number(rawCost)
+        : Number.NaN
+
+    return Number.isFinite(cost) && cost >= 0
       ? new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
@@ -227,8 +228,8 @@
     flex-direction: column;
     overflow: hidden;
     padding: 0 clamp(1.25rem, 5.5vw, 6rem);
-    background: #f7f6f1;
-    color: #252722;
+    background: var(--allo-surface);
+    color: var(--allo-ink);
   }
 
   .site-header,
@@ -236,50 +237,53 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #d8d6cf;
+    border-bottom: 1px solid var(--allo-border);
   }
 
   .site-header {
-    min-height: 4rem;
+    min-height: 3.75rem;
     flex: 0 0 auto;
   }
 
   .wordmark {
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
     color: inherit;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.11em;
-    line-height: 1.05;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.045em;
     text-decoration: none;
   }
 
-  .wordmark__mark {
-    display: grid;
-    width: 2rem;
-    height: 2rem;
-    place-items: center;
-    border: 1px solid #252722;
-    border-radius: 50%;
-    font-family: Georgia, serif;
-    font-size: 1.1rem;
-    font-weight: 400;
-    letter-spacing: -0.08em;
+  .wordmark__name span {
+    color: var(--allo-amber);
   }
 
-  .site-header__note,
-  .site-header__edition,
+  .site-header__edition {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.42rem 0.75rem;
+    border: 1px solid var(--allo-border);
+    border-radius: 999px;
+    color: var(--allo-muted);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+
+    span {
+      color: var(--allo-yellow);
+    }
+  }
+
   .eyebrow,
   .site-footer {
     font-size: 0.65rem;
     letter-spacing: 0.12em;
   }
 
-  .site-header__note,
   .eyebrow {
-    color: #77766f;
+    color: var(--allo-muted);
   }
 
   .detail-nav {
@@ -287,22 +291,22 @@
     flex: 0 0 auto;
     justify-content: space-between;
     padding: 0.55rem 0;
-    border-bottom: 1px solid #d8d6cf;
-    color: #77766f;
+    border-bottom: 1px solid var(--allo-border);
+    color: var(--allo-muted);
     font-size: 0.65rem;
     letter-spacing: 0.12em;
 
     a {
-      color: #252722;
+      color: var(--allo-ink);
       text-decoration: none;
 
       span {
         margin-right: 0.4rem;
-        color: #bb5538;
+        color: var(--allo-amber);
       }
 
       &:hover {
-        color: #bb5538;
+        color: var(--allo-amber);
       }
     }
   }
@@ -313,7 +317,7 @@
 
     span {
       padding: 0 0.35rem;
-      color: #bb5538;
+      color: var(--allo-amber);
     }
   }
 
@@ -329,8 +333,8 @@
     h1 {
       margin: 0.7rem 0 0.6rem;
       font-size: clamp(2.8rem, 5.5vw, 5rem);
-      font-weight: 400;
-      letter-spacing: -0.09em;
+      font-weight: 700;
+      letter-spacing: -0.07em;
       line-height: 0.88;
       overflow-wrap: anywhere;
     }
@@ -339,7 +343,7 @@
   .detail-hero__description {
     max-width: 34rem;
     margin: 0;
-    color: #676861;
+    color: var(--allo-muted);
     font-size: clamp(0.82rem, 1.1vw, 0.95rem);
     line-height: 1.5;
   }
@@ -350,7 +354,8 @@
     aspect-ratio: 1.7;
     place-items: center;
     overflow: hidden;
-    background: #e6e3dc;
+    border-radius: 1rem;
+    background: var(--allo-surface-soft);
 
     img {
       display: block;
@@ -365,7 +370,7 @@
     width: 100%;
     height: 100%;
     place-items: center;
-    color: #77766f;
+    color: var(--allo-muted-light);
     font-size: 0.65rem;
     letter-spacing: 0.14em;
   }
@@ -376,7 +381,7 @@
     flex: 0 0 auto;
     gap: 0.5rem;
     padding: 0.65rem 0 1rem;
-    border-top: 1px solid #d8d6cf;
+    border-top: 1px solid var(--allo-border);
   }
 
   .vehicle-data__intro {
@@ -387,8 +392,8 @@
     h2 {
       margin: 0;
       font-size: clamp(1.25rem, 2.2vw, 1.75rem);
-      font-weight: 400;
-      letter-spacing: -0.07em;
+      font-weight: 700;
+      letter-spacing: -0.04em;
     }
   }
 
@@ -405,11 +410,13 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 0.25rem;
-    padding: 0.45rem 0 0;
-    border-top: 1px solid #d8d6cf;
+    padding: 0.8rem;
+    border: 1px solid var(--allo-border);
+    border-radius: 0.75rem;
+    background: var(--allo-surface-soft);
 
     dt {
-      color: #77766f;
+      color: var(--allo-muted);
       font-size: 0.66rem;
     }
 
@@ -429,7 +436,7 @@
 
   .detail-loading__image,
   .detail-loading__line {
-    background: linear-gradient(100deg, #e9e7e0 30%, #f0eee8 45%, #e9e7e0 60%);
+    background: linear-gradient(100deg, #f3f3f3 30%, var(--allo-surface-soft) 45%, #f3f3f3 60%);
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
   }
@@ -461,13 +468,13 @@
     h1 {
       margin: 1.1rem 0 0.8rem;
       font-size: clamp(2.4rem, 6vw, 5rem);
-      font-weight: 400;
-      letter-spacing: -0.07em;
+      font-weight: 700;
+      letter-spacing: -0.04em;
       line-height: 0.98;
     }
 
     > p:not(.eyebrow) {
-      color: #676861;
+      color: var(--allo-muted);
       line-height: 1.65;
     }
   }
@@ -485,28 +492,28 @@
     align-items: center;
     gap: 1.5rem;
     padding: 0.8rem 1rem;
-    border: 1px solid #252722;
-    background: transparent;
+    border: 1px solid var(--allo-yellow);
+    border-radius: 999px;
+    background: var(--allo-yellow);
     color: inherit;
     cursor: pointer;
     font: inherit;
     transition: background-color 180ms ease, color 180ms ease;
 
     &:hover {
-      background: #252722;
-      color: #f7f6f1;
+      background: var(--allo-yellow-hover);
     }
 
     &:focus-visible {
-      outline: 2px solid #bb5538;
+      outline: 2px solid var(--allo-amber);
       outline-offset: 3px;
     }
   }
 
   .text-link {
-    color: #252722;
+    color: var(--allo-ink);
     font-size: 0.85rem;
-    text-decoration-color: #bb5538;
+    text-decoration-color: var(--allo-yellow);
     text-underline-offset: 0.25rem;
   }
 
@@ -514,16 +521,16 @@
     min-height: 2.5rem;
     flex: 0 0 auto;
     margin-top: auto;
-    border-top: 1px solid #d8d6cf;
+    border-top: 1px solid var(--allo-border);
     border-bottom: 0;
-    color: #77766f;
+    color: var(--allo-muted-light);
 
     a {
       color: inherit;
       text-decoration: none;
 
       &:hover {
-        color: #bb5538;
+        color: var(--allo-amber);
       }
     }
   }
@@ -537,10 +544,6 @@
   @media (max-width: 760px) {
     .site-header {
       min-height: 3.5rem;
-    }
-
-    .site-header__note {
-      display: none;
     }
 
     .detail-hero {

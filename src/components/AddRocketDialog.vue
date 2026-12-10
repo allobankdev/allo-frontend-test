@@ -6,7 +6,7 @@
   >
     <v-card
       class="rocket-form"
-      rounded="0"
+      rounded="lg"
       elevation="0"
     >
       <form @submit.prevent="submit">
@@ -179,8 +179,11 @@
 
 <style scoped lang="scss">
   .rocket-form {
-    background: #f7f6f1;
-    color: #252722;
+    overflow: hidden;
+    border: 1px solid var(--allo-border);
+    border-radius: 1rem;
+    background: var(--allo-surface);
+    color: var(--allo-ink);
   }
 
   .rocket-form__header,
@@ -193,26 +196,26 @@
   }
 
   .rocket-form__header {
-    border-bottom: 1px solid #d8d6cf;
+    border-bottom: 1px solid var(--allo-border);
 
     h2 {
       margin: 0.35rem 0 0;
       font-size: clamp(1.7rem, 4vw, 2.4rem);
-      font-weight: 400;
-      letter-spacing: -0.07em;
+      font-weight: 700;
+      letter-spacing: -0.045em;
       line-height: 1;
     }
   }
 
   .eyebrow {
     margin: 0;
-    color: #77766f;
+    color: var(--allo-muted);
     font-size: 0.65rem;
     letter-spacing: 0.12em;
 
     span,
     b {
-      color: #bb5538;
+      color: var(--allo-amber);
     }
   }
 
@@ -221,13 +224,24 @@
     width: 2rem;
     height: 2rem;
     place-items: center;
-    border: 1px solid #d8d6cf;
+    border: 1px solid var(--allo-border);
     border-radius: 50%;
-    background: transparent;
+    background: var(--allo-surface-soft);
     color: inherit;
     cursor: pointer;
     font-size: 1.5rem;
     line-height: 1;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--allo-yellow);
+      background: var(--allo-surface-soft);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--allo-yellow);
+      outline-offset: 2px;
+    }
   }
 
   .rocket-form__fields {
@@ -240,12 +254,12 @@
   .form-field {
     display: grid;
     gap: 0.3rem;
-    color: #77766f;
+    color: var(--allo-muted);
     font-size: 0.58rem;
     letter-spacing: 0.1em;
 
     span b {
-      color: #bb5538;
+      color: var(--allo-amber);
       font-weight: 500;
     }
 
@@ -254,10 +268,10 @@
       width: 100%;
       min-width: 0;
       padding: 0.55rem 0.65rem;
-      border: 1px solid #d8d6cf;
-      border-radius: 0;
-      background: #fbfaf6;
-      color: #252722;
+      border: 1px solid var(--allo-border-strong);
+      border-radius: 0.55rem;
+      background: var(--allo-surface);
+      color: var(--allo-ink);
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 400;
@@ -266,12 +280,12 @@
       outline: none;
 
       &:focus {
-        border-color: #252722;
-        box-shadow: 0 0 0 1px #252722;
+        border-color: var(--allo-yellow);
+        box-shadow: 0 0 0 2px rgb(255 189 34 / 28%);
       }
 
       &::placeholder {
-        color: #a3a198;
+        color: var(--allo-muted-light);
         opacity: 1;
       }
     }
@@ -286,11 +300,11 @@
   }
 
   .rocket-form__footer {
-    border-top: 1px solid #d8d6cf;
+    border-top: 1px solid var(--allo-border);
 
     p {
       margin: 0;
-      color: #77766f;
+      color: var(--allo-muted);
       font-size: 0.68rem;
     }
 
@@ -304,16 +318,17 @@
   .button {
     min-height: 2.3rem;
     padding: 0.55rem 0.7rem;
-    border: 1px solid #252722;
+    border: 1px solid var(--allo-border-strong);
+    border-radius: 999px;
     background: transparent;
-    color: #252722;
+    color: var(--allo-ink);
     cursor: pointer;
     font: inherit;
     font-size: 0.72rem;
     transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease;
 
     &:focus-visible {
-      outline: 2px solid #bb5538;
+      outline: 2px solid var(--allo-amber);
       outline-offset: 3px;
     }
 
@@ -328,12 +343,13 @@
   }
 
   .button--solid {
-    background: #252722;
-    color: #f7f6f1;
+    border-color: var(--allo-yellow);
+    background: var(--allo-yellow);
+    color: var(--allo-ink);
 
     &:not(:disabled):hover {
-      background: #bb5538;
-      border-color: #bb5538;
+      background: var(--allo-yellow-hover);
+      border-color: var(--allo-yellow-hover);
     }
   }
 
