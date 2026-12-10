@@ -1,3 +1,5 @@
+/// <reference types="vitest/config" />
+
 // Plugins
 import Components from 'unplugin-vue-components/vite'
 import Vue from '@vitejs/plugin-vue'
@@ -50,6 +52,10 @@ export default defineConfig({
   },
   server: {
     port: 3000,
+  },
+  test: {
+    environment: 'node',
+    include: ['src/**/__tests__/*.spec.ts'],
   },
   css: {
     preprocessorOptions: {
