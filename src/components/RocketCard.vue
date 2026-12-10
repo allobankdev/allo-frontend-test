@@ -1,6 +1,9 @@
-<!-- One rocket in the list: image, name and description. -->
+<!-- One rocket in the list: image, name and description. Opens the rocket's detail screen. -->
 <template>
-  <v-card class="h-100 d-flex flex-column">
+  <v-card
+    :to="{ name: '/rockets/[id]', params: { id: rocket.id } }"
+    class="h-100 d-flex flex-column"
+  >
     <RocketImage
       :src="rocket.imageUrl"
       :alt="rocket.name"
