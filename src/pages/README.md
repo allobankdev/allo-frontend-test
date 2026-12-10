@@ -1,5 +1,10 @@
 # Pages
 
-Vue components created in this folder will automatically be converted to navigatable routes.
+Route components rendered by `src/router/index.ts`:
 
-Full documentation for this feature can be found in the Official [unplugin-vue-router](https://github.com/posva/unplugin-vue-router) repository.
+- `index.vue` -> `/` (rocket list)
+- `rockets/[id].vue` -> `/rockets/:id` (rocket detail)
+- `[...path].vue` -> catch-all Not Found page
+
+The `unplugin-vue-router` Vite plugin is still part of the starter, but the
+routes themselves are declared explicitly in `src/router/index.ts`.
