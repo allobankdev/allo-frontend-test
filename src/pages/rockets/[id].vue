@@ -4,11 +4,20 @@
       <RouterLink
         class="wordmark"
         to="/"
-        aria-label="Launch Index home"
+        aria-label="Allobank frontend assessment home"
       >
-        <span class="wordmark__name"><span>Launch</span> Index</span>
+        <span class="wordmark__name">
+          <img
+            class="wordmark__logo"
+            src="https://www.allobank.com/assets/logo-allo.png"
+            alt="Allobank"
+          >
+          <span class="wordmark__assessment">frontend assessment</span>
+        </span>
       </RouterLink>
-      <span class="site-header__edition">SPACEX <span aria-hidden="true">/</span> VEHICLE FILE</span>
+      <span class="site-header__edition">
+        SPACEX <span aria-hidden="true">/</span> VEHICLE FILE
+      </span>
     </header>
 
     <nav
@@ -243,25 +252,47 @@
   .site-header {
     min-height: 3.75rem;
     flex: 0 0 auto;
+    gap: 1rem;
   }
 
   .wordmark {
     display: inline-flex;
     align-items: center;
+    min-width: 0;
     color: inherit;
-    font-size: 1.05rem;
+    font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: -0.045em;
     text-decoration: none;
   }
 
-  .wordmark__name span {
-    color: var(--allo-amber);
+  .wordmark__name {
+    display: inline-flex;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+  }
+
+  .wordmark__logo {
+    display: block;
+    width: auto;
+    height: 1.55rem;
+    object-fit: contain;
+  }
+
+  .wordmark__assessment {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    font-size: clamp(0.75rem, 1vw, 0.85rem);
+    line-height: 1;
+    white-space: nowrap;
   }
 
   .site-header__edition {
     display: inline-flex;
     align-items: center;
+    flex: 0 0 auto;
     gap: 0.5rem;
     padding: 0.42rem 0.75rem;
     border: 1px solid var(--allo-border);
@@ -543,7 +574,36 @@
 
   @media (max-width: 760px) {
     .site-header {
-      min-height: 3.5rem;
+      min-height: auto;
+      align-items: flex-start;
+      flex-wrap: nowrap;
+      gap: 0.75rem;
+      padding: 0.65rem 0;
+    }
+
+    .wordmark {
+      width: auto;
+      flex: 0 1 auto;
+    }
+
+    .wordmark__name {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .wordmark__logo {
+      height: 1.3rem;
+    }
+
+    .wordmark__assessment {
+      font-size: 0.68rem;
+    }
+
+    .site-header__edition {
+      margin-left: auto;
+      padding: 0.35rem 0.5rem;
+      font-size: 0.5rem;
     }
 
     .detail-hero {
