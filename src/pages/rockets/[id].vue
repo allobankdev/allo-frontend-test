@@ -25,9 +25,12 @@
 
 <script lang="ts" setup>
   import { useRoute } from 'vue-router'
+  import { usePageTitle } from '@/composables/usePageTitle'
   import { useRocket } from '@/composables/useRocket'
 
   // The route name comes from this file's path, so `params.id` is typed.
   const route = useRoute('/rockets/[id]')
   const { rocket, status, error, retry } = useRocket(() => route.params.id)
+
+  usePageTitle(() => rocket.value?.name ?? null)
 </script>

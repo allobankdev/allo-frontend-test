@@ -4,10 +4,10 @@
     <RocketImage
       :src="rocket.imageUrl"
       :alt="rocket.name"
-      height="360"
+      :height="imageHeight"
     />
 
-    <v-card-title class="text-h4 text-wrap pt-6">
+    <v-card-title class="text-h5 text-sm-h4 text-wrap pt-6">
       {{ rocket.name }}
     </v-card-title>
 
@@ -20,8 +20,7 @@
         <v-col
           v-for="fact in facts"
           :key="fact.label"
-          cols="12"
-          sm="6"
+          cols="6"
           md="3"
         >
           <div class="d-flex align-center">
@@ -46,12 +45,17 @@
 
 <script lang="ts" setup>
   import { computed } from 'vue'
+  import { useDisplay } from 'vuetify'
   import { formatCost, formatDate, formatText } from '@/utils/format'
   import type { Rocket } from '@/types/rocket'
 
   const props = defineProps<{
     rocket: Rocket
   }>()
+
+  // A shorter image on phones, so the text starts on the first screen.
+  const { smAndDown } = useDisplay()
+  const imageHeight = computed(() => smAndDown.value ? 240 : 360)
 
   const facts = computed(() => [
     { label: 'Cost per launch', value: formatCost(props.rocket.costPerLaunch), icon: 'mdi-cash' },

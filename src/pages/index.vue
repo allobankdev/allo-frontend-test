@@ -1,7 +1,7 @@
 <!-- Rocket list screen. -->
 <template>
   <div class="d-flex flex-wrap align-center ga-4 mb-6">
-    <h1 class="text-h4 flex-grow-1">
+    <h1 class="text-h5 text-sm-h4 flex-grow-1">
       SpaceX rockets
     </h1>
     <AddRocketDialog
@@ -34,6 +34,7 @@
         cols="12"
         sm="6"
         md="4"
+        lg="3"
       >
         <RocketCard :rocket="rocket" />
       </v-col>
@@ -66,12 +67,15 @@
 
 <script lang="ts" setup>
   import { onMounted, ref } from 'vue'
+  import { usePageTitle } from '@/composables/usePageTitle'
   import { useRocketStore } from '@/stores/rockets'
   import type { NewRocket } from '@/types/rocket'
 
   const store = useRocketStore()
   const showAdded = ref(false)
   const addedName = ref('')
+
+  usePageTitle(null)
 
   // Load when the screen opens. The store skips the request if the list is already loaded.
   onMounted(() => {
