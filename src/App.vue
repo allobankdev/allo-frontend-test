@@ -1,11 +1,35 @@
 <template>
   <v-app>
+    <v-app-bar
+      color="surface"
+      flat
+      border="b"
+    >
+      <v-app-bar-title>
+        <router-link
+          to="/"
+          class="app-title"
+        >
+          <v-icon
+            icon="mdi-rocket-launch"
+            class="mr-2"
+          />
+          SpaceX Rockets
+        </router-link>
+      </v-app-bar-title>
+    </v-app-bar>
+
     <v-main>
-      <router-view />
+      <v-container class="py-8">
+        <router-view />
+      </v-container>
     </v-main>
   </v-app>
 </template>
 
-<script lang="ts" setup>
-  //
-</script>
+<style scoped>
+  .app-title {
+    color: inherit;
+    text-decoration: none;
+  }
+</style>
