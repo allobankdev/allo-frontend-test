@@ -16,7 +16,7 @@
     </p>
     <v-btn
       class="mt-6"
-      color="primary"
+      color="error"
       prepend-icon="mdi-refresh"
       variant="flat"
       @click="emit('retry')"
