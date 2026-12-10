@@ -7,7 +7,10 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AsyncState: typeof import('./src/components/AsyncState.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
+    RocketImage: typeof import('./src/components/RocketImage.vue')['default']
+    RocketImagePlaceholder: typeof import('./src/components/RocketImagePlaceholder.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
   }
