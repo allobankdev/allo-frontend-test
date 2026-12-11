@@ -50,6 +50,7 @@ src/
 ├── views/                  # Route-level pages (Home / Rocket List & Detail View)
 ├── App.vue                 # Root layout & space background
 └── main.ts                 # App entry point (Pinia & Router registration)
+```
 
 ## Getting Started
 ### Prerequisites
@@ -60,18 +61,22 @@ npm (or yarn / pnpm)
 Installation
 Clone the repository:
 
-Bash
+```text
 git clone <your-repository-url>
 cd <your-project-folder>
 Install dependencies:
+```
 
-Bash
+```text
 npm install
 Run the development server:
+```
 
-Bash
+```text
 npm run dev
 Build for production:
+```
 
-Bash
+```text
 npm run build
+```
