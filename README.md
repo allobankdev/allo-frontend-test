@@ -1,4 +1,4 @@
-# SpaceX Rockets Explorer
+# SpaceX Rockets
 
 A web application for browsing, searching, filtering, inspecting, and adding SpaceX rockets. Built with Pinia for centralized state management and Vue Router for client-side navigation.
 
@@ -64,19 +64,21 @@ Clone the repository:
 ```text
 git clone <your-repository-url>
 cd <your-project-folder>
-Install dependencies:
 ```
 
+Install dependencies:
 ```text
 npm install
-Run the development server:
 ```
 
+
+Run the development server:
 ```text
 npm run dev
-Build for production:
+
 ```
 
+Build for production:
 ```text
 npm run build
 ```
