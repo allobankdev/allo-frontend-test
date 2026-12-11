@@ -1,37 +1,35 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
+import { useRoute } from "vue-router"
 import { ref, watch } from "vue"
-import { useRockets } from '@/composables/useRockets'
-import { getRocketById as fetchRocketFromApi } from "../services/RocketDetail"
+import { storeToRefs } from "pinia"
+import { useRocketStore } from "../stores/useStores"
 import { type Rocket } from "../types/Rocket"
-import RocketDetailCard from '@/components/RocketDetailCard.vue'
+import RocketDetailCard from "@/components/RocketDetailCard.vue"
 
 const route = useRoute()
-const { getRocketById } = useRockets()
+const store = useRocketStore()
+
+const { isLoading } = storeToRefs(store)
 
 const rocket = ref<Rocket | null>(null)
-const isLoading = ref(false)
 
 watch(
   () => route.params.id,
-  async (newId) => {
-    if (!newId) return
+  async (rawId) => {
+    const id = Array.isArray(rawId) ? rawId[0] : rawId
+    if (!id) return
 
-    const inMemoryRocket = getRocketById(newId as string)
-    if (inMemoryRocket) {
-      rocket.value = inMemoryRocket
+    const existing = store.getRocketById(id)
+    if (existing) {
+      rocket.value = existing
       return
     }
 
-    isLoading.value = true
-    rocket.value = null
-    try {
-      rocket.value = await fetchRocketFromApi(Number(newId))
-    } catch {
-      rocket.value = null
-    } finally {
-      isLoading.value = false
+    if (store.rockets.length === 0) {
+      await store.loadRockets()
     }
+
+    rocket.value = store.getRocketById(id) ?? null
   },
   { immediate: true }
 )
@@ -42,11 +40,11 @@ watch(
     <p v-if="isLoading">Loading rocket details...</p>
 
     <div v-else-if="rocket">
-      <RocketDetailCard
-        :rocket="rocket"
-      />
+      <RocketDetailCard :rocket="rocket" />
     </div>
 
-    <p v-else>Rocket not found (if this was a newly added rocket, refreshing cleared it).</p>
+    <p v-else>
+      Rocket not found (if this was a newly added rocket, refreshing cleared it).
+    </p>
   </div>
 </template>

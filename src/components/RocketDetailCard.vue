@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { type Rocket } from "../types/Rocket"
-import { ref } from "vue"
-
-const isLoading = ref(false)
 
 const props = defineProps<{
   rocket: Rocket

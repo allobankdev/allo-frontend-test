@@ -68,7 +68,9 @@ function handleClick() {
                         id="launch_cost"
                         class="modal-writings"
                         v-model.trim="form.launch_cost"
-                        type="text"
+                        type="number"
+                        min="0"
+                        step="any"
                         placeholder="Enter the rocket's launch cost"
                     />
                 </div>
@@ -94,7 +96,7 @@ function handleClick() {
                         id="maiden_flight"
                         class="modal-writings"
                         v-model.trim="form.maiden_flight"
-                        type="text"
+                        type="date"
                         placeholder="Enter the date of the rocket's first flight"
                     />
                 </div>

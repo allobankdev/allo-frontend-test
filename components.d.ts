@@ -10,7 +10,6 @@ declare module 'vue' {
     AddRocketForm: typeof import('./src/components/AddRocketForm.vue')['default']
     AndOr: typeof import('./src/components/AndOr.vue')['default']
     FilterCard: typeof import('./src/components/FilterCard.vue')['default']
-    HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     MinMaxRange: typeof import('./src/components/MinMaxRange.vue')['default']
     RocketDetailCard: typeof import('./src/components/RocketDetailCard.vue')['default']
     RocketListCard: typeof import('./src/components/RocketListCard.vue')['default']

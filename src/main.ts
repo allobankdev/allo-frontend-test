@@ -14,6 +14,7 @@ import App from './App.vue'
 import { createApp } from 'vue'
 import Particles from "@tsparticles/vue3"
 import { loadStarsPreset } from "@tsparticles/preset-stars"
+import { createPinia } from "pinia"
 
 // Routers
 import router from './router'
@@ -27,6 +28,8 @@ app.use(Particles, {
     await loadStarsPreset(engine)
   },
 })
+
+app.use(createPinia())
 
 app.use(router)
 app.mount('#app')
