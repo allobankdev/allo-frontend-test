@@ -50,3 +50,28 @@ src/
 ├── views/                  # Route-level pages (Home / Rocket List & Detail View)
 ├── App.vue                 # Root layout & space background
 └── main.ts                 # App entry point (Pinia & Router registration)
+
+## Getting Started
+### Prerequisites
+Node.js (v18+ recommended)
+
+npm (or yarn / pnpm)
+
+Installation
+Clone the repository:
+
+Bash
+git clone <your-repository-url>
+cd <your-project-folder>
+Install dependencies:
+
+Bash
+npm install
+Run the development server:
+
+Bash
+npm run dev
+Build for production:
+
+Bash
+npm run build
