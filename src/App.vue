@@ -1,16 +1,24 @@
-<script lang="ts" setup>
+<script setup lang="ts">
+import TitleContainer from './components/TitleContainer.vue';
+
+const particlesOptions = {
+  preset: "stars",
+  background: {
+    color: {
+      value: "#000000",
+    },
+  },
+  fullScreen: {
+    enable: true,
+    zIndex: -1,
+  },
+}
 </script>
 
 <template>
+  <vue-particles id="tsparticles" :options="particlesOptions"/>
   <main class="page-container">
-    <div class="title-container">
-      <div class="title">
-        SpaceX Rockets
-      </div>
-      <div class="watermark">
-        By Marvin Scifo Yehezkiel Hutahaean
-      </div>
-    </div>
+    <TitleContainer/>
     <RouterView v-slot="{ Component }">
       <KeepAlive include="Home">
         <component :is="Component" />
@@ -20,28 +28,10 @@
 </template>
 
 <style scoped>
-.title-container {
-  margin-bottom: 60px
-}
-
-.watermark {
-  font-size: xx-small;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.title {
-  font-size: xx-large;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .page-container {
-  max-width: 1200px; /* Keeps content readable on large monitors */
-  margin: 0 auto;    /* Centers the container horizontally */
-  padding: 24px 32px; /* Top/bottom 24px, left/right 32px margin across all pages */
+  /* font-family: "Verdana", sans-serif; */
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px;
 }
 </style>
-

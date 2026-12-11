@@ -13,6 +13,9 @@
   },
   "dependencies": {
     "@mdi/font": "7.4.47",
+    "@tsparticles/engine": "^4.6.0",
+    "@tsparticles/preset-stars": "^4.6.0",
+    "@tsparticles/vue3": "^4.6.0",
     "axios": "^1.22.0",
     "core-js": "^3.37.1",
     "roboto-fontface": "*",

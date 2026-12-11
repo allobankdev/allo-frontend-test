@@ -8,20 +8,37 @@ defineProps<{
 
 <template>
   <div class="tag">
+    <p>And or Or condition:</p>
     <button
         type="button"
-        :class="{ active: andOr }"
+        class="and-or-button"
+        :class="{ active: andOr, 'non-active': !andOr }"
         :aria-pressed="andOr"
         @click="andOr = !andOr"
     >
-        {{ andOr ? "And or Or condition: AND" : "And or Or condition: OR" }}
+        {{ andOr ? "AND" : "OR" }}
     </button>
   </div>
 </template>
 
 <style scoped>
+.and-or-button {
+  padding: 1px 4px 1px 4px;
+  border-radius: 4px;
+}
+
+.non-active {
+  background: white;
+  color: black
+}
+
+.active {
+  background: black;
+  color: white
+}
+
 .tag {
     display: flex;
-    gap: 12px
+    gap: 6px
 }
 </style>

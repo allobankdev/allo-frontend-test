@@ -7,7 +7,9 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AddRocketForm: typeof import('./src/components/AddRocketForm.vue')['default']
     AndOr: typeof import('./src/components/AndOr.vue')['default']
+    FilterCard: typeof import('./src/components/FilterCard.vue')['default']
     HelloWorld: typeof import('./src/components/HelloWorld.vue')['default']
     MinMaxRange: typeof import('./src/components/MinMaxRange.vue')['default']
     RocketDetailCard: typeof import('./src/components/RocketDetailCard.vue')['default']
@@ -15,5 +17,6 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchCard: typeof import('./src/components/SearchCard.vue')['default']
+    TitleContainer: typeof import('./src/components/TitleContainer.vue')['default']
   }
 }

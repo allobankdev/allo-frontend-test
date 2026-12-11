@@ -4,19 +4,13 @@ import { ref, watch } from "vue"
 import { useRockets } from '@/composables/useRockets'
 import { getRocketById as fetchRocketFromApi } from "../services/RocketDetail"
 import { type Rocket } from "../types/Rocket"
+import RocketDetailCard from '@/components/RocketDetailCard.vue'
 
 const route = useRoute()
 const { getRocketById } = useRockets()
 
 const rocket = ref<Rocket | null>(null)
 const isLoading = ref(false)
-
-function getDriveImageUrl(url: string): string {
-  if (!url) return ""
-  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)|[?&]id=([a-zA-Z0-9_-]+)/)
-  const fileId = match?.[1] || match?.[2]
-  return fileId ? `https://lh3.googleusercontent.com/d/${fileId}=w1000` : url
-}
 
 watch(
   () => route.params.id,
@@ -48,29 +42,11 @@ watch(
     <p v-if="isLoading">Loading rocket details...</p>
 
     <div v-else-if="rocket">
-      <h1>{{ rocket.full_name }}</h1>
-      <p><strong>Launch Cost:</strong> {{ rocket.launch_cost && rocket.launch_cost != '' ? rocket.launch_cost : "N/A" }}</p>
-      <p><strong>Country of Origin:</strong> {{ rocket.manufacturer.country_code && rocket.manufacturer.country_code != '' ? rocket.launch_cost : "N/A" }}</p>
-      <p><strong>First Flight:</strong> {{ rocket.maiden_flight && rocket.maiden_flight != '' ? rocket.maiden_flight : "N/A" }}</p>
-      <p>{{ rocket.description }}</p>
-      <img
-        v-if="rocket.image_url"
-        :src="getDriveImageUrl(rocket.image_url)"
-        :alt="rocket.name"
-        class="detail-image"
+      <RocketDetailCard
+        :rocket="rocket"
       />
     </div>
 
     <p v-else>Rocket not found (if this was a newly added rocket, refreshing cleared it).</p>
   </div>
 </template>
-
-<style scoped>
-.detail-image {
-  max-width: 500px;
-  width: 100%;
-  border-radius: 10px;
-  display: block;
-  margin-top: 16px;
-}
-</style>

@@ -5,25 +5,57 @@ const max = defineModel<number | null>("max", { default: null })
 
 <template>
   <div class="tag">
-    <p>Cost Range: </p>
-    <input
-      :value="min ?? ''"
-      @input="min = ($event.target as HTMLInputElement).value === '' ? null : Number(($event.target as HTMLInputElement).value)"
-      type="number"
-      placeholder="Minimal launch cost"
-    />
-    <input
-      :value="max ?? ''"
-      @input="max = ($event.target as HTMLInputElement).value === '' ? null : Number(($event.target as HTMLInputElement).value)"
-      type="number"
-      placeholder="Maximal launch cost"
-    />
+    <p class="smol">Cost Range</p>
+    <div class="gap-input">
+      <input
+        :value="min ?? ''"
+        class="black-input"
+        @input="min = ($event.target as HTMLInputElement).value === '' ? null : Number(($event.target as HTMLInputElement).value)"
+        type="number"
+        placeholder="Minimal launch cost"
+      />
+      <input
+        :value="max ?? ''"
+        class="black-input"
+        @input="max = ($event.target as HTMLInputElement).value === '' ? null : Number(($event.target as HTMLInputElement).value)"
+        type="number"
+        placeholder="Maximal launch cost"
+      />
+    </div>
   </div>
 </template>
 
 <style scoped>
+.smol {
+  font-size: small
+}
+
+.gap-input {
+  display: flex;
+  gap: 10px;
+}
+
+.black-input {
+  color: black;
+  border: solid thin gray;
+  border-radius: 4px;
+  padding: 4px 8px 4px 8px;
+  width: 100%
+}
+
 .tag {
-    display: flex;
-    gap: 12px
+    gap: 12px;
+    flex: 1
+}
+
+@media (max-width: 512px) {
+  .smol {
+    font-size: x-small;
+  }
+
+  .black-input {
+    padding: 2px 4px 2px 4px;
+    font-size: small
+  }
 }
 </style>
