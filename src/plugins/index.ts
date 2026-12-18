@@ -1,18 +1,22 @@
+
 /**
  * plugins/index.ts
  *
- * Automatically included in `./src/main.ts`
+ * Registers all application plugins.
  */
+
+import type { App } from 'vue'
+import { createPinia } from 'pinia'
 
 // Plugins
 import vuetify from './vuetify'
 import router from '../router'
 
-// Types
-import type { App } from 'vue'
+const pinia = createPinia()
 
-export function registerPlugins (app: App) {
+export function registerPlugins(app: App) {
   app
+    .use(pinia)
     .use(vuetify)
     .use(router)
 }
