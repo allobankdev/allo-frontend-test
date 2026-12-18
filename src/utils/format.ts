@@ -14,7 +14,7 @@ export function formatDate(value: string | null | undefined): string {
   if (!value) return FALLBACK
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return FALLBACK
-  return new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(date)
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(date)
 }
 
 export function orFallback(value: string | null | undefined): string {

@@ -25,7 +25,7 @@ export interface CreateRocketPayload {
   full_name: string
   description: string
   image_url?: string
-  launch_cost:number | null
+  launch_cost?:number | null
   maiden_flight?: string | null
   manufacturer?: RocketManufacturer | null
 }
